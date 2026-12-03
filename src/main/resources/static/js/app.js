@@ -1,6 +1,6 @@
 const API = '/api/v1/hostel-students';
 const path = window.location.pathname;
-let allStudentsData = []; // Global store for search filtering
+let allStudentsData = []; 
 
 /* ================= TOAST & MODALS ================= */
 function showToast(message, type = 'success') {
@@ -48,87 +48,53 @@ const NAME_RE = /^[A-Za-z][A-Za-z .]*$/;
 function setErr(inputId, errId, msg) { document.getElementById(inputId).classList.add('is-invalid'); document.getElementById(errId).textContent = msg; }
 function setOk(inputId, errId) { document.getElementById(inputId).classList.remove('is-invalid'); document.getElementById(errId).textContent = ''; }
 
-/* ================= 1. DYNAMIC DASHBOARD ================= */
+/* ================= 1. DASHBOARD ================= */
 if (path.includes('index.html') || path.endsWith('/')) {
-    
-    // 1. Live Clock
     setInterval(() => {
         const now = new Date();
         const clockEl = document.getElementById('liveClock');
-        const dateEl = document.getElementById('liveDate');
-        const greetEl = document.getElementById('greeting');
-        
         if(clockEl) {
             clockEl.innerText = now.toLocaleTimeString('en-US', { hour12: false });
-            dateEl.innerText = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
-            
-            // Dynamic Greeting based on time
+            document.getElementById('liveDate').innerText = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
             const hour = now.getHours();
-            let greeting = "Dashboard Overview";
-            if (hour < 12) greeting = "Good Morning, Admin";
-            else if (hour < 18) greeting = "Good Afternoon, Admin";
-            else greeting = "Good Evening, Admin";
-            greetEl.innerText = greeting;
+            document.getElementById('greeting').innerText = hour < 12 ? "Good Morning, Admin" : hour < 18 ? "Good Afternoon, Admin" : "Good Evening, Admin";
         }
     }, 1000);
 
-    // 2. Fetch Data & Render Dashboard
-    fetch(`${API}?size=1000`) 
-        .then(res => res.json())
-        .then(data => {
-            let students = data.content !== undefined ? data.content : data; 
-            let totalElements = data.totalElements !== undefined ? data.totalElements : students.length;
-            
-            let totalCollected = 0, totalPending = 0;
-            students.forEach(s => {
-                totalCollected += s.feesPaid;
-                totalPending += s.pendingFees;
-            });
-            
-            // Update Cards
-            document.getElementById('statStudents').innerText = totalElements;
-            document.getElementById('statCollected').innerText = "₹" + totalCollected.toLocaleString();
-            document.getElementById('statPending').innerText = "₹" + totalPending.toLocaleString();
+    fetch(`${API}?size=1000`).then(res => res.json()).then(data => {
+        let students = data.content !== undefined ? data.content : data; 
+        let totalElements = data.totalElements !== undefined ? data.totalElements : students.length;
+        let totalCollected = 0, totalPending = 0;
+        
+        students.forEach(s => { totalCollected += s.feesPaid; totalPending += s.pendingFees; });
+        
+        document.getElementById('statStudents').innerText = totalElements;
+        document.getElementById('statCollected').innerText = "₹" + totalCollected.toLocaleString();
+        document.getElementById('statPending').innerText = "₹" + totalPending.toLocaleString();
 
-            // 3. Render Doughnut Chart
-            const ctx = document.getElementById('revenueChart').getContext('2d');
-            new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Collected', 'Pending'],
-                    datasets: [{
-                        data: [totalCollected, totalPending],
-                        backgroundColor: ['#10b981', '#ef4444'],
-                        borderWidth: 0,
-                        hoverOffset: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    cutout: '70%',
-                    plugins: {
-                        legend: { position: 'bottom' }
-                    }
-                }
-            });
+        new Chart(document.getElementById('revenueChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Collected', 'Pending'],
+                datasets: [{ data: [totalCollected, totalPending], backgroundColor: ['#10b981', '#ef4444'], borderWidth: 0, hoverOffset: 6 }]
+            },
+            options: { responsive: true, cutout: '75%', plugins: { legend: { position: 'bottom' } } }
+        });
 
-            // 4. Render Dynamic Activity Feed (Sort by ID Descending to get newest)
-            const recent = [...students].sort((a, b) => b.studentId - a.studentId).slice(0, 3);
-            const feedHtml = recent.map(s => `
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="name"><i class="bi bi-person-plus-fill text-primary me-2"></i> ${s.studentName}</span>
-                        <span class="time">ID: #${s.studentId}</span>
-                    </div>
-                    <div class="small text-muted mt-1">Assigned to Room <b>${s.roomNumber}</b></div>
+        const recent = [...students].sort((a, b) => b.studentId - a.studentId).slice(0, 3);
+        document.getElementById('activityFeed').innerHTML = recent.map(s => `
+            <div class="activity-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="name"><i class="bi bi-person-plus-fill text-primary me-2"></i> ${s.studentName}</span>
+                    <span class="time">ID: #${s.studentId}</span>
                 </div>
-            `).join('');
-            document.getElementById('activityFeed').innerHTML = feedHtml || '<p class="text-muted">No recent activity.</p>';
-        })
-        .catch(err => console.error("Dashboard error:", err));
+                <div class="small text-muted mt-1">Room <b>${s.roomNumber}</b></div>
+            </div>
+        `).join('') || '<p class="text-muted">No recent activity.</p>';
+    }).catch(err => console.error("Dashboard error:", err));
 }
 
-/* ================= 2. ADD / EDIT PAGE ================= */
+/* ================= 2. ADD / EDIT ================= */
 if (path.includes('add.html')) {
     const urlParams = new URLSearchParams(window.location.search);
     const editId = urlParams.get('id');
@@ -140,9 +106,7 @@ if (path.includes('add.html')) {
     document.getElementById('sName').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Za-z .]/g, ''));
     document.getElementById('sRoom').addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''));
     ['sTotal', 'sPaid'].forEach(id => {
-        document.getElementById(id).addEventListener('keydown', e => {
-            if (e.key === '-' || e.key === 'e' || e.key === 'E') e.preventDefault();
-        });
+        document.getElementById(id).addEventListener('keydown', e => { if (e.key === '-' || e.key === 'e' || e.key === 'E') e.preventDefault(); });
     });
 
     if (editId) {
@@ -161,27 +125,19 @@ if (path.includes('add.html')) {
     document.getElementById('studentForm').addEventListener('submit', async e => {
         e.preventDefault();
         let ok = true;
-        const name  = document.getElementById('sName').value.trim();
-        const room  = document.getElementById('sRoom').value.trim();
-        const date  = document.getElementById('sDate').value;
+        const name = document.getElementById('sName').value.trim();
+        const room = document.getElementById('sRoom').value.trim();
+        const date = document.getElementById('sDate').value;
         const total = parseFloat(document.getElementById('sTotal').value);
-        const paid  = parseFloat(document.getElementById('sPaid').value);
+        const paid = parseFloat(document.getElementById('sPaid').value);
 
-        if (!name) { setErr('sName','sNameError','Name required'); ok = false; }
-        else if (!NAME_RE.test(name)) { setErr('sName','sNameError','Only letters allowed'); ok = false; }
-        else setOk('sName','sNameError');
-
-        if (!room) { setErr('sRoom','sRoomError','Room required'); ok = false; }
-        else if (!ROOM_RE.test(room)) { setErr('sRoom','sRoomError','Format: A-101'); ok = false; }
-        else setOk('sRoom','sRoomError');
-
+        if (!name) { setErr('sName','sNameError','Name required'); ok = false; } else if (!NAME_RE.test(name)) { setErr('sName','sNameError','Only letters'); ok = false; } else setOk('sName','sNameError');
+        if (!room) { setErr('sRoom','sRoomError','Room required'); ok = false; } else if (!ROOM_RE.test(room)) { setErr('sRoom','sRoomError','Format: A-101'); ok = false; } else setOk('sRoom','sRoomError');
         if (!date) { setErr('sDate','sDateError','Date required'); ok = false; } else setOk('sDate','sDateError');
         if (isNaN(total) || total < 0) { setErr('sTotal','sTotalError','Must be ≥ 0'); ok = false; } else setOk('sTotal','sTotalError');
-        if (isNaN(paid) || paid < 0) { setErr('sPaid','sPaidError','Must be ≥ 0'); ok = false; }
-        else if (paid > total) { setErr('sPaid','sPaidError','Paid > Total'); ok = false; } else setOk('sPaid','sPaidError');
+        if (isNaN(paid) || paid < 0) { setErr('sPaid','sPaidError','Must be ≥ 0'); ok = false; } else if (paid > total) { setErr('sPaid','sPaidError','Paid > Total'); ok = false; } else setOk('sPaid','sPaidError');
 
         if (!ok) return;
-
         const body = { studentName: name, roomNumber: room, admissionDate: date, feesPaid: paid, totalFees: total };
         let url = editId ? `${API}/${editId}` : API;
         let method = editId ? 'PUT' : 'POST';
@@ -189,42 +145,38 @@ if (path.includes('add.html')) {
         const submitData = async () => {
             try {
                 const res = await fetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-                if (res.ok) window.location.href = `manage.html?msg=${encodeURIComponent(editId ? "Student updated" : "Student added")}`;
-                else {
-                    const err = await res.json();
-                    showToast(err.error || "Failed to save", "danger");
-                }
-            } catch (err) { showToast("Network error.", "danger"); }
+                if (res.ok) window.location.href = `manage.html?msg=${encodeURIComponent(editId ? "Updated" : "Added")}`;
+                else { const err = await res.json(); showToast(err.error || "Failed", "danger"); }
+            } catch (err) { showToast("Network error", "danger"); }
         };
 
-        if (editId) showConfirmModal("Confirm Update", "Save these changes?", submitData);
-        else submitData();
+        if (editId) showConfirmModal("Confirm Update", "Save changes?", submitData); else submitData();
     });
 }
 
-/* ================= 3. MANAGE PAGE WITH SEARCH ================= */
+/* ================= 3. MANAGE (SKELETON & SEARCH) ================= */
 if (path.includes('manage.html')) {
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('msg')) {
-        showToast(urlParams.get('msg'), 'success');
-        window.history.replaceState({}, document.title, window.location.pathname); 
-    }
+    if (urlParams.get('msg')) { showToast(urlParams.get('msg'), 'success'); window.history.replaceState({}, document.title, window.location.pathname); }
 
     window.loadStudents = async function() {
-        document.getElementById('selectAll').checked = false;
+        // 1. Show Skeleton Loading
+        document.getElementById('studentTable').innerHTML = `
+            <tr><td colspan="8" class="text-center py-4"><div class="skeleton mx-auto" style="width: 80%;"></div></td></tr>
+            <tr><td colspan="8" class="text-center py-2"><div class="skeleton mx-auto" style="width: 60%;"></div></td></tr>
+            <tr><td colspan="8" class="text-center py-2"><div class="skeleton mx-auto" style="width: 70%;"></div></td></tr>
+        `;
+
         const res = await fetch(`${API}?size=1000`); 
         const data = await res.json();
         allStudentsData = data.content !== undefined ? data.content : data; 
         renderTable(allStudentsData);
     }
 
-    // New Function to Render Table (so we can reuse it for search)
     window.renderTable = function(students) {
         document.getElementById('studentTable').innerHTML = students.map(s => `
             <tr onclick="toggleRow(this)" style="cursor: pointer;">
-              <td class="text-center" onclick="event.stopPropagation()">
-                  <input type="checkbox" class="form-check-input row-checkbox" value="${s.studentId}">
-              </td>
+              <td class="text-center" onclick="event.stopPropagation()"><input type="checkbox" class="form-check-input row-checkbox" value="${s.studentId}"></td>
               <td>${s.studentId}</td>
               <td class="fw-bold">${s.studentName}</td>
               <td><span class="badge bg-secondary">${s.roomNumber}</span></td>
@@ -238,41 +190,52 @@ if (path.includes('manage.html')) {
             </tr>`).join('') || '<tr><td colspan="8" class="text-center py-4 text-muted">No records found</td></tr>';
     }
 
-    // Dynamic Search Filter
     window.filterTable = function() {
         const query = document.getElementById('searchInput').value.toLowerCase();
-        const filtered = allStudentsData.filter(s => 
-            s.studentName.toLowerCase().includes(query) || 
-            s.roomNumber.toLowerCase().includes(query)
-        );
-        renderTable(filtered);
+        renderTable(allStudentsData.filter(s => s.studentName.toLowerCase().includes(query) || s.roomNumber.toLowerCase().includes(query)));
+    }
+
+    // NEW: Export to CSV Function
+    window.exportToCSV = function() {
+        if(allStudentsData.length === 0) return showToast("No data to export", "danger");
+        
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "ID,Name,Room,Admission Date,Total Fees,Fees Paid,Pending Fees\n";
+        
+        allStudentsData.forEach(s => {
+            csvContent += `${s.studentId},${s.studentName},${s.roomNumber},${s.admissionDate},${s.totalFees},${s.feesPaid},${s.pendingFees}\n`;
+        });
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "hostel_students_data.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast("Data exported successfully", "success");
     }
 
     window.toggleRow = function(row) {
         const checkbox = row.querySelector('.row-checkbox');
         if(checkbox) checkbox.checked = !checkbox.checked;
     }
-
     window.toggleAll = function(source) {
         document.querySelectorAll('.row-checkbox').forEach(cb => cb.checked = source.checked);
     }
-
     window.delStudent = function(id) {
-        showConfirmModal("Delete Student", "Delete this record permanently?", async () => {
+        showConfirmModal("Delete Student", "Delete permanently?", async () => {
             await fetch(`${API}/${id}`, { method: 'DELETE' });
-            showToast("Student deleted", "success");
+            showToast("Deleted", "success");
             loadStudents(); 
         });
     }
-
     window.deleteSelected = function() {
         const checkboxes = document.querySelectorAll('.row-checkbox:checked');
-        if (checkboxes.length === 0) return showToast("Select at least one student.", "danger");
-        
-        showConfirmModal("Delete Selected", `Delete ${checkboxes.length} student(s)?`, async () => {
-            const promises = Array.from(checkboxes).map(cb => fetch(`${API}/${cb.value}`, { method: 'DELETE' }));
-            await Promise.all(promises);
-            showToast(`${checkboxes.length} students deleted`, "success");
+        if (checkboxes.length === 0) return showToast("Select records", "danger");
+        showConfirmModal("Delete Selected", `Delete ${checkboxes.length} record(s)?`, async () => {
+            await Promise.all(Array.from(checkboxes).map(cb => fetch(`${API}/${cb.value}`, { method: 'DELETE' })));
+            showToast("Deleted", "success");
             loadStudents();
         });
     }
@@ -280,22 +243,17 @@ if (path.includes('manage.html')) {
     loadStudents(); 
 }
 
-/* ================= 4. REPORTS PAGE ================= */
+/* ================= 4. REPORTS ================= */
 if (path.includes('reports.html')) {
+    // Same as before...
     function renderReport(title, list) {
       if (!Array.isArray(list)) return;
       const rows = list.map(s => `
-        <tr>
-          <td>${s.studentId}</td><td class="fw-bold">${s.studentName}</td><td>${s.roomNumber}</td>
-          <td>${s.admissionDate}</td><td>₹${s.totalFees}</td>
-          <td class="${s.pendingFees>0?'text-danger fw-bold':'text-success'}">₹${s.pendingFees}</td>
-        </tr>`).join('');
-
+        <tr><td>${s.studentId}</td><td class="fw-bold">${s.studentName}</td><td>${s.roomNumber}</td>
+        <td>${s.admissionDate}</td><td>₹${s.totalFees}</td><td class="${s.pendingFees>0?'text-danger fw-bold':'text-success'}">₹${s.pendingFees}</td></tr>`).join('');
       document.getElementById('reportBox').innerHTML = `
         <div class="card mt-4 shadow-sm border-0">
-          <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-            <h5 class="fw-bold text-dark">${title} <span class="badge bg-primary ms-2">${list.length}</span></h5>
-          </div>
+          <div class="card-header bg-white border-bottom-0 pt-4 pb-0"><h5 class="fw-bold text-dark">${title} <span class="badge bg-primary ms-2">${list.length}</span></h5></div>
           <div class="card-body p-0">
             <table class="table table-hover mb-0">
               <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Room</th><th>Admission</th><th>Total</th><th>Pending</th></tr></thead>
@@ -311,32 +269,30 @@ if (path.includes('reports.html')) {
       try {
           const res = await fetch(`${API}/reports/pending-fees?amount=${amount}`);
           const data = await res.json();
-          if (data.length === 0) document.getElementById('reportBox').innerHTML = `<div class="alert alert-warning mt-4">No students with pending fee > ₹${amount}.</div>`;
+          if (data.length === 0) document.getElementById('reportBox').innerHTML = `<div class="alert alert-warning mt-4">No students > ₹${amount}.</div>`;
           else renderReport(`Pending Fees > ₹${amount}`, data);
-      } catch(e) { showToast("Failed to fetch", "danger"); }
+      } catch(e) { showToast("Failed", "danger"); }
     }
-
     window.reportRoom = async function() {
       const room = document.getElementById('roomFilter').value.trim();
-      if (!room) return showToast("Enter room number", "danger");
+      if (!room) return showToast("Enter room", "danger");
       try {
           const res = await fetch(`${API}/reports/room?roomNo=${encodeURIComponent(room)}`);
           const data = await res.json();
           renderReport(`Room: ${room}`, data);
-      } catch(e) { showToast("Failed to fetch", "danger"); }
+      } catch(e) { showToast("Failed", "danger"); }
     }
-
     window.reportRange = async function() {
       const start = document.getElementById('dateFrom').value;
       const end   = document.getElementById('dateTo').value;
-      if (!start || !end) return showToast("Select both dates.", "danger");
-      if (start > end) return showToast("Start date must be before end date.", "danger");
+      if (!start || !end) return showToast("Select dates", "danger");
+      if (start > end) return showToast("Start > End", "danger");
       try {
           const res = await fetch(`${API}/reports/admissions?start=${start}&end=${end}`);
           if (!res.ok) { const err = await res.json(); return showToast(err.error || "Failed", "danger"); }
           const data = await res.json();
-          if (data.length === 0) document.getElementById('reportBox').innerHTML = `<div class="alert alert-warning mt-4">No admissions found between ${start} and ${end}.</div>`;
+          if (data.length === 0) document.getElementById('reportBox').innerHTML = `<div class="alert alert-warning mt-4">No admissions found.</div>`;
           else renderReport(`Admissions: ${start} to ${end}`, data);
-      } catch(e) { showToast("Failed to fetch", "danger"); }
+      } catch(e) { showToast("Failed", "danger"); }
     }
 }

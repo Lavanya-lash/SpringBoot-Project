@@ -158,3 +158,66 @@ body {
     border-radius: 8px;
     background: #f8fafc;
 }
+/* =========================================
+   REALISTIC ANIMATIONS & INTERACTIONS
+   ========================================= */
+
+/* 1. Smooth Page Fade-In */
+body {
+    animation: fadeIn 0.4s ease-in-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 2. Button Click Animation (Scale down slightly) */
+.btn:active {
+    transform: scale(0.96);
+    transition: transform 0.1s;
+}
+
+/* 3. Table Row Hover Highlight */
+.table-hover tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.table-hover tbody tr:hover {
+    background-color: #f8fafc !important;
+    transform: scale(1.005);
+    cursor: pointer;
+}
+
+/* 4. Loading Skeleton Effect */
+.skeleton {
+    background: #e2e8f0;
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 4px;
+    height: 20px;
+}
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* 5. Card Hover Lift */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01) !important;
+}
+
+/* 6. Custom Action Buttons */
+.btn-action {
+    transition: all 0.2s ease;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+.btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+}
