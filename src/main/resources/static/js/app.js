@@ -72,7 +72,7 @@ function setOk(inputId, errId) {
   document.getElementById(errId).textContent = '';
 }
 
-/* ================= 1. DASHBOARD PAGE ================= */
+/* ================= 1. DASHBOARD PAGE (DYNAMIC) ================= */
 if (path.includes('index.html') || path.endsWith('/')) {
     fetch(`${API}?size=1000`) 
         .then(res => res.json())
@@ -85,9 +85,48 @@ if (path.includes('index.html') || path.endsWith('/')) {
                 totalCollected += s.feesPaid;
                 totalPending += s.pendingFees;
             });
+            
+            // Update Stats Cards
             document.getElementById('statStudents').innerText = totalElements;
             document.getElementById('statCollected').innerText = "₹" + totalCollected.toLocaleString();
             document.getElementById('statPending').innerText = "₹" + totalPending.toLocaleString();
+
+            // Render Dynamic Chart
+            const ctx = document.getElementById('feesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Fees Collected', 'Pending Dues'],
+                    datasets: [{
+                        label: 'Amount (₹)',
+                        data: [totalCollected, totalPending],
+                        backgroundColor: [
+                            'rgba(22, 163, 74, 0.8)',
+                            'rgba(220, 38, 38, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(22, 163, 74, 1)',
+                            'rgba(220, 38, 38, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        barThickness: 60
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { callback: function(value) { return '₹' + value.toLocaleString(); } }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
         })
         .catch(err => console.error("Dashboard error:", err));
 }
@@ -97,7 +136,6 @@ if (path.includes('add.html')) {
     const urlParams = new URLSearchParams(window.location.search);
     const editId = urlParams.get('id');
 
-    // Added Cancel Popup Function
     window.cancelAdd = function() {
         showConfirmModal("Cancel Action", "Are you sure you want to cancel? Any unsaved changes will be lost.", () => {
             window.location.href = 'manage.html';
