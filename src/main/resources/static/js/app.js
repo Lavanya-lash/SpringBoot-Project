@@ -2,7 +2,7 @@ const API = '/api/v1/hostel-students';
 const path = window.location.pathname;
 let allStudentsData = [];
 
-/* ================= TOAST & MODALS ================= */
+/* ================= UTILS & TOASTS ================= */
 function showToast(message, type = 'success') {
     const toastContainer = document.getElementById('toastContainer');
     if(!toastContainer) return;
@@ -42,13 +42,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-/* ================= 1. DASHBOARD ================= */
+/* ================= 1. DYNAMIC DASHBOARD ================= */
 if (path.includes('index.html') || path.endsWith('/')) {
+    
+    // Dynamic Live Clock
     setInterval(() => {
         const now = new Date();
-        const clockEl = document.getElementById('liveClock');
-        if(clockEl) {
-            clockEl.innerText = now.toLocaleTimeString('en-US', { hour12: false });
+        if(document.getElementById('liveClock')) {
+            document.getElementById('liveClock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
             document.getElementById('liveDate').innerText = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
         }
     }, 1000);
@@ -64,45 +65,112 @@ if (path.includes('index.html') || path.endsWith('/')) {
         document.getElementById('statCollected').innerText = "₹" + totalCollected.toLocaleString();
         document.getElementById('statPending').innerText = "₹" + totalPending.toLocaleString();
 
-        // Chart.js Glowing Dark Mode Chart
-        Chart.defaults.color = '#94a3b8';
-        Chart.defaults.borderColor = '#334155';
-        
-        new Chart(document.getElementById('revenueChart').getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Collected', 'Pending'],
-                datasets: [{ 
-                    data: [totalCollected, totalPending], 
-                    backgroundColor: ['#10b981', '#ef4444'], 
-                    borderWidth: 2,
-                    borderColor: '#1e293b',
-                    hoverOffset: 8 
-                }]
-            },
-            options: { responsive: true, cutout: '75%', plugins: { legend: { position: 'bottom', labels: { color: '#f8fafc', padding: 20 } } } }
-        });
+        // Dynamic Chart.js Rendering
+        const ctx = document.getElementById('revenueChart');
+        if(ctx) {
+            new Chart(ctx.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Collected', 'Pending'],
+                    datasets: [{ 
+                        data: [totalCollected, totalPending], 
+                        backgroundColor: ['#10b981', '#f43f5e'], 
+                        borderWidth: 2,
+                        borderColor: '#1e293b',
+                        hoverOffset: 8 
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    cutout: '75%', 
+                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', padding: 20, font: { family: 'Inter' } } } } 
+                }
+            });
+        }
 
+        // Dynamic Activity Feed
         const recent = [...students].sort((a, b) => b.studentId - a.studentId).slice(0, 3);
         document.getElementById('activityFeed').innerHTML = recent.map((s, index) => `
-            <div class="activity-item mb-3" style="animation: slideIn 0.5s ease-out ${index * 0.1}s forwards; opacity: 0;">
+            <div class="p-3 mb-2 rounded" style="background: rgba(0,0,0,0.2); border-left: 3px solid var(--primary); animation: slideInRight 0.4s ease-out ${index * 0.1}s forwards; opacity: 0;">
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="fw-bold text-white"><i class="bi bi-person-plus-fill text-primary me-2"></i> ${s.studentName}</span>
+                    <span class="fw-bold" style="color: var(--text-bright);"><i class="bi bi-person-plus-fill text-primary me-2"></i> ${s.studentName}</span>
                     <span class="badge bg-secondary">ID: #${s.studentId}</span>
                 </div>
-                <div class="small text-muted mt-1">Room ${s.roomNumber}</div>
+                <div class="small mt-1" style="color: var(--text-muted);">Room ${s.roomNumber}</div>
             </div>
-        `).join('') || '<p class="text-muted">No recent activity.</p>';
+        `).join('') || '<p class="text-muted text-center">No recent activity.</p>';
     }).catch(err => console.error("Dashboard error:", err));
 }
 
-/* ================= 3. MANAGE PAGE (DYNAMIC SEARCH) ================= */
+/* ================= 2. ADD / EDIT PAGE ================= */
+if (path.includes('add.html')) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get('id');
+
+    window.cancelAdd = function() {
+        showConfirmModal("Cancel Action", "Are you sure you want to cancel?", () => { window.location.href = 'manage.html'; });
+    }
+
+    // Input filters
+    document.getElementById('sName').addEventListener('input', e => e.target.value = e.target.value.replace(/[^A-Za-z .]/g, ''));
+    document.getElementById('sRoom').addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''));
+    ['sTotal', 'sPaid'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => { if (e.key === '-' || e.key === 'e' || e.key === 'E') e.preventDefault(); });
+    });
+
+    if (editId) {
+        document.getElementById('formHeader').innerText = "Update Student Record";
+        document.getElementById('submitBtn').innerText = "Update Student";
+        document.getElementById('submitBtn').classList.replace('btn-primary', 'btn-success');
+        fetch(`${API}/${editId}`).then(r => r.json()).then(s => {
+            document.getElementById('sName').value = s.studentName;
+            document.getElementById('sRoom').value = s.roomNumber;
+            document.getElementById('sDate').value = s.admissionDate;
+            document.getElementById('sTotal').value = s.totalFees;
+            document.getElementById('sPaid').value = s.feesPaid;
+        });
+    }
+
+    document.getElementById('studentForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        let ok = true;
+        const name = document.getElementById('sName').value.trim();
+        const room = document.getElementById('sRoom').value.trim();
+        const date = document.getElementById('sDate').value;
+        const total = parseFloat(document.getElementById('sTotal').value);
+        const paid = parseFloat(document.getElementById('sPaid').value);
+
+        // Validation logic (Same as before)
+        if (!name) { setErr('sName','sNameError','Name required'); ok = false; } else setOk('sName','sNameError');
+        if (!room) { setErr('sRoom','sRoomError','Room required'); ok = false; } else setOk('sRoom','sRoomError');
+        if (!date) { setErr('sDate','sDateError','Date required'); ok = false; } else setOk('sDate','sDateError');
+        if (isNaN(total) || total < 0) { setErr('sTotal','sTotalError','Must be ≥ 0'); ok = false; } else setOk('sTotal','sTotalError');
+        if (isNaN(paid) || paid < 0) { setErr('sPaid','sPaidError','Must be ≥ 0'); ok = false; } else if (paid > total) { setErr('sPaid','sPaidError','Paid > Total'); ok = false; } else setOk('sPaid','sPaidError');
+
+        if (!ok) return;
+        const body = { studentName: name, roomNumber: room, admissionDate: date, feesPaid: paid, totalFees: total };
+        let url = editId ? `${API}/${editId}` : API;
+        let method = editId ? 'PUT' : 'POST';
+
+        const submitData = async () => {
+            try {
+                const res = await fetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                if (res.ok) window.location.href = `manage.html?msg=${encodeURIComponent(editId ? "Updated" : "Added")}`;
+                else { const err = await res.json(); showToast(err.error || "Failed", "danger"); }
+            } catch (err) { showToast("Network error", "danger"); }
+        };
+
+        if (editId) showConfirmModal("Confirm Update", "Save changes?", submitData); else submitData();
+    });
+}
+
+/* ================= 3. MANAGE PAGE (DYNAMIC & SKELETON) ================= */
 if (path.includes('manage.html')) {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('msg')) { showToast(urlParams.get('msg'), 'success'); window.history.replaceState({}, document.title, window.location.pathname); }
 
     window.loadStudents = async function() {
-        // 1. Show Animated Skeleton Loader
+        // 1. Show Dynamic Skeleton Loading
         document.getElementById('studentTable').innerHTML = `
             <tr style="opacity: 1; animation: none;"><td colspan="8" class="py-3"><div class="skeleton mx-auto" style="width: 90%; height: 30px;"></div></td></tr>
             <tr style="opacity: 1; animation: none;"><td colspan="8" class="py-3"><div class="skeleton mx-auto" style="width: 80%; height: 30px;"></div></td></tr>
@@ -117,13 +185,12 @@ if (path.includes('manage.html')) {
 
     window.renderTable = function(students) {
         document.getElementById('studentTable').innerHTML = students.map((s, index) => `
-            <!-- Added staggered animation delay -->
             <tr onclick="toggleRow(this)" style="cursor: pointer; animation-delay: ${index * 0.05}s;">
               <td class="text-center" onclick="event.stopPropagation()"><input type="checkbox" class="form-check-input row-checkbox" value="${s.studentId}"></td>
-              <td class="fw-medium text-muted">#${s.studentId}</td>
-              <td class="fw-bold">${s.studentName}</td>
+              <td class="fw-medium">#${s.studentId}</td>
+              <td class="fw-bold" style="color: var(--text-bright);">${s.studentName}</td>
               <td><span class="badge bg-secondary">${s.roomNumber}</span></td>
-              <td class="text-muted">${s.admissionDate}</td>
+              <td style="color: var(--text-muted);">${s.admissionDate}</td>
               <td>₹${s.totalFees}</td>
               <td class="${s.pendingFees > 0 ? 'text-danger fw-bold' : 'text-success fw-bold'}">₹${s.pendingFees}</td>
               <td onclick="event.stopPropagation()">
@@ -133,17 +200,11 @@ if (path.includes('manage.html')) {
             </tr>`).join('') || '<tr style="opacity:1; animation:none;"><td colspan="8" class="text-center py-4 text-muted">No records found</td></tr>';
     }
 
-    // Dynamic AJAX Search
     window.filterTable = function() {
         const query = document.getElementById('searchInput').value.toLowerCase();
-        const filtered = allStudentsData.filter(s => 
-            s.studentName.toLowerCase().includes(query) || 
-            s.roomNumber.toLowerCase().includes(query)
-        );
-        renderTable(filtered);
+        renderTable(allStudentsData.filter(s => s.studentName.toLowerCase().includes(query) || s.roomNumber.toLowerCase().includes(query)));
     }
 
-    // Export to CSV
     window.exportToCSV = function() {
         if(allStudentsData.length === 0) return showToast("No data to export", "danger");
         let csvContent = "data:text/csv;charset=utf-8,ID,Name,Room,Admission Date,Total Fees,Fees Paid,Pending Fees\n";
@@ -182,5 +243,50 @@ if (path.includes('manage.html')) {
     loadStudents(); 
 }
 
-/* ================= 4. ADD / EDIT & REPORTS (Keep existing logic) ================= */
-// (Keep your existing add.html and reports.html logic here, it doesn't need changes)
+/* ================= 4. REPORTS PAGE ================= */
+if (path.includes('reports.html')) {
+    function renderReport(title, list) {
+      if (!Array.isArray(list)) return;
+      const rows = list.map(s => `
+        <tr style="animation-delay: 0.1s;">
+          <td>#${s.studentId}</td><td class="fw-bold" style="color: var(--text-bright);">${s.studentName}</td><td><span class="badge bg-secondary">${s.roomNumber}</span></td>
+          <td>${s.admissionDate}</td><td>₹${s.totalFees}</td><td class="${s.pendingFees>0?'text-danger fw-bold':'text-success fw-bold'}">₹${s.pendingFees}</td>
+        </tr>`).join('');
+      document.getElementById('reportBox').innerHTML = `
+        <div class="card mt-4">
+          <div class="card-header bg-transparent border-0 pt-4 pb-0"><h5 class="fw-bold text-white">${title} <span class="badge bg-primary ms-2">${list.length}</span></h5></div>
+          <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+              <thead class="table-dark"><tr><th>ID</th><th>Name</th><th>Room</th><th>Admission</th><th>Total</th><th>Pending</th></tr></thead>
+              <tbody>${rows || '<tr style="animation:none;"><td colspan="6" class="text-center py-4 text-muted">No records found</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    window.reportPending = async function() {
+      const amount = document.getElementById('pendingAmount').value;
+      if (!amount) return showToast("Enter an amount", "danger");
+      const res = await fetch(`${API}/reports/pending-fees?amount=${amount}`);
+      const data = await res.json();
+      if (data.length === 0) document.getElementById('reportBox').innerHTML = `<div class="alert alert-dark border-secondary mt-4">No students > ₹${amount}.</div>`;
+      else renderReport(`Pending Fees > ₹${amount}`, data);
+    }
+    window.reportRoom = async function() {
+      const room = document.getElementById('roomFilter').value.trim();
+      if (!room) return showToast("Enter room", "danger");
+      const res = await fetch(`${API}/reports/room?roomNo=${encodeURIComponent(room)}`);
+      const data = await res.json();
+      renderReport(`Room: ${room}`, data);
+    }
+    window.reportRange = async function() {
+      const start = document.getElementById('dateFrom').value;
+      const end   = document.getElementById('dateTo').value;
+      if (!start || !end) return showToast("Select dates", "danger");
+      const res = await fetch(`${API}/reports/admissions?start=${start}&end=${end}`);
+      if (!res.ok) return showToast("Failed", "danger");
+      const data = await res.json();
+      if (data.length === 0) document.getElementById('reportBox').innerHTML = `<div class="alert alert-dark border-secondary mt-4">No admissions found.</div>`;
+      else renderReport(`Admissions: ${start} to ${end}`, data);
+    }
+}
