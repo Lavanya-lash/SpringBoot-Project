@@ -1,6 +1,9 @@
+
 package com.hostelmanagement.service;
 
 import com.hostelmanagement.dto.HostelStudentDTO;
+import com.hostelmanagement.dto.RoomOccupancyDTO;
+
 import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;
@@ -11,7 +14,6 @@ public interface HostelService {
 
     HostelStudentDTO addStudent(HostelStudentDTO dto);
 
-    // THIS is the method that returns the Page object for pagination
     Page<HostelStudentDTO> getAllStudents(int page, int size);
 
     HostelStudentDTO getStudentById(Integer id);
@@ -24,5 +26,11 @@ public interface HostelService {
 
     List<HostelStudentDTO> getStudentsByRoom(String roomNo);
 
-    List<HostelStudentDTO> getStudentsByAdmissionRange(LocalDate start, LocalDate end);
+    List<RoomOccupancyDTO> getRoomOccupancy();
+
+    RoomOccupancyDTO getRoomOccupancy(
+            String roomNo, Integer excludeStudentId);
+
+    List<HostelStudentDTO> getStudentsByAdmissionRange(
+            LocalDate start, LocalDate end);
 }

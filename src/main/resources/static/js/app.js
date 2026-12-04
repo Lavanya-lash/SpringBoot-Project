@@ -39,7 +39,6 @@ function getStudentId(student) {
 function getPendingFees(student) {
     const total = Number(student.totalFees || 0);
     const paid = Number(student.feesPaid || 0);
-
     const pending = student.pendingFees;
 
     return pending !== null && pending !== undefined &&
@@ -110,7 +109,6 @@ function showToast(message, type = 'success') {
         `alert alert-${type} shadow-sm mb-2`;
 
     toast.textContent = message;
-
     container.appendChild(toast);
 
     setTimeout(() => toast.remove(), 3500);
@@ -129,7 +127,6 @@ function showConfirmModal(message, callback) {
 async function loadDashboard() {
     try {
         const students = await getStudents();
-
         allStudents = students;
 
         const totalStudents = students.length;
@@ -381,7 +378,6 @@ async function initializeStudentForm() {
                 showToast('Student updated successfully.');
             } else {
                 await apiRequest(API, 'POST', payload);
-
                 showToast('Student added successfully.');
             }
 
@@ -434,13 +430,9 @@ function renderTable(students) {
                 </td>
 
                 <td>${escapeHTML(id)}</td>
-
                 <td>${escapeHTML(student.studentName)}</td>
-
                 <td>${escapeHTML(student.roomNumber)}</td>
-
                 <td>${formatCurrency(student.totalFees)}</td>
-
                 <td>${formatCurrency(student.feesPaid)}</td>
 
                 <td class="text-danger fw-bold">
@@ -775,7 +767,6 @@ window.reportPending = async function () {
 
     const matchingStudents = reportStudents.filter(student => {
         const pending = getPendingFees(student);
-
         return pending >= amount;
     });
 
@@ -845,7 +836,6 @@ window.reportRange = async function () {
 
     const students = reportStudents.filter(student => {
         const date = String(student.admissionDate || '').slice(0, 10);
-
         return date >= from && date <= to;
     });
 
@@ -862,7 +852,7 @@ window.reportRange = async function () {
 
 // EXPORT CURRENT REPORT
 
-window.exportReportCSV = function () {
+function exportReportCSV() {
     const students = currentReportData;
 
     if (!students.length) {
@@ -895,7 +885,10 @@ window.exportReportCSV = function () {
     );
 
     showToast('Report exported successfully.');
-};
+}
+
+// Expose the function for the Export CSV button.
+window.exportReportCSV = exportReportCSV;
 
 // =====================================================
 // 9. INITIALIZE PAGE
