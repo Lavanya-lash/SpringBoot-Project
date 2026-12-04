@@ -1,210 +1,67 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* =========================================
+   FORM INPUT STYLING (Fixing Readability)
+   ========================================= */
 
-:root {
-    --bg-main: #0b1120;
-    --bg-card: #1e293b;
-    --bg-nav: #0f172a;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --border-color: #334155;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --success: #10b981;
-    --danger: #ef4444;
-}
-
-body {
-    font-family: 'Inter', sans-serif;
-    background-color: var(--bg-main);
-    color: var(--text-main);
-    overflow-x: hidden;
-    animation: fadeIn 0.5s ease-out;
-}
-
-/* Animations */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideIn {
-    from { opacity: 0; transform: translateX(-20px); }
-    to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes pulseGlow {
-    0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
-}
-
-/* Navbar */
-.top-navbar {
-    background-color: var(--bg-nav) !important;
-    border-bottom: 1px solid var(--border-color);
-    padding: 12px 0;
-}
-.navbar-brand {
-    color: var(--text-main) !important;
-    font-weight: 700;
-    font-size: 1.25rem;
-    letter-spacing: -0.5px;
-}
-.navbar-brand i { color: var(--primary); }
-.top-navbar .nav-link {
-    color: var(--text-muted) !important;
-    font-weight: 500;
-    padding: 8px 16px !important;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-.top-navbar .nav-link:hover {
-    color: var(--text-main) !important;
-    background-color: rgba(255,255,255,0.05);
-}
-.top-navbar .nav-link.active {
-    color: var(--text-main) !important;
-    background-color: rgba(59, 130, 246, 0.15);
-    border: 1px solid rgba(59, 130, 246, 0.3);
-}
-
-/* User Profile Badge */
-.user-profile-badge {
-    background: rgba(255,255,255,0.05);
-    border: 1px solid var(--border-color);
-    border-radius: 50px;
-    padding: 6px 16px;
-    color: var(--text-main);
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-}
-.live-dot {
-    height: 8px; width: 8px;
-    background-color: var(--success);
-    border-radius: 50%;
-    display: inline-block;
-    margin-right: 6px;
-    animation: pulseGlow 2s infinite;
-}
-
-/* Cards (Glassmorphism) */
-.card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-}
-
-/* Stat Cards */
-.stat-card {
-    background: linear-gradient(145deg, #1e293b, #162032);
-    border-left: 4px solid var(--primary);
-}
-.icon-box {
-    width: 50px; height: 50px;
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.5rem;
-}
-.bg-soft-primary { background: rgba(59, 130, 246, 0.15); color: var(--primary); }
-.bg-soft-success { background: rgba(16, 185, 129, 0.15); color: var(--success); }
-.bg-soft-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
-
-/* Tables */
-.table {
-    color: var(--text-main) !important;
-    margin-bottom: 0;
-}
-.table thead th {
-    background-color: rgba(0,0,0,0.2);
-    color: var(--text-muted);
-    border-bottom: 1px solid var(--border-color);
-    text-transform: uppercase;
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
-    padding: 16px;
-}
-.table tbody tr {
-    animation: slideIn 0.4s ease-out forwards;
-    opacity: 0;
-    border-bottom: 1px solid var(--border-color);
-    transition: background-color 0.2s;
-}
-.table tbody tr:hover {
-    background-color: rgba(255,255,255,0.03);
-}
-.table tbody td {
-    padding: 16px;
-    vertical-align: middle;
-    border-color: var(--border-color);
-}
-
-/* Buttons */
-.btn {
-    border-radius: 8px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-}
-.btn:active { transform: scale(0.95); }
-.btn-primary { background-color: var(--primary); border-color: var(--primary); }
-.btn-primary:hover { background-color: var(--primary-hover); box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
-.btn-success { background-color: var(--success); border-color: var(--success); color: #fff;}
-.btn-success:hover { background-color: #059669; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
-.btn-danger { background-color: var(--danger); border-color: var(--danger); }
-.btn-danger:hover { background-color: #dc2626; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
-
-/* Action Buttons in Table */
-.btn-action {
-    padding: 6px 10px;
+/* 1. Style the main input boxes */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="email"],
+select,
+textarea {
+    /* Text typed by the user (e.g., "Ravi Kumar") */
+    color: #ffffff !important; 
+    
+    /* Background color of the box - slightly lighter than the page background */
+    background-color: #2a3143 !important; 
+    
+    /* Border to make the box stand out */
+    border: 1px solid #4a5568 !important; 
+    
+    /* Padding so text doesn't touch the edges */
+    padding: 10px 12px;
     border-radius: 6px;
-    border: none;
-    color: white;
-    margin: 0 2px;
-}
-.btn-edit { background: rgba(59, 130, 246, 0.2); color: var(--primary); }
-.btn-edit:hover { background: var(--primary); color: white; }
-.btn-delete { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
-.btn-delete:hover { background: var(--danger); color: white; }
-
-/* Form Inputs */
-.form-control, .form-select {
-    background-color: rgba(0,0,0,0.2);
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    border-radius: 8px;
-    padding: 10px 14px;
-}
-.form-control:focus {
-    background-color: rgba(0,0,0,0.3);
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    color: var(--text-main);
-}
-.form-control::placeholder { color: #64748b; }
-
-/* Skeleton Loading Animation */
-.skeleton {
-    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-    border-radius: 4px;
-    height: 20px;
-}
-@keyframes shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-/* Search Box */
-.search-box { position: relative; width: 250px; }
-.search-box .bi-search { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
-.search-box input { padding-left: 35px; }
+/* 2. Style the placeholder text (e.g., "e.g. Ravi Kumar", "e.g. 50000") */
+input::placeholder,
+textarea::placeholder {
+    /* A lighter gray/blue that is readable but looks like placeholder text */
+    color: #a0aabf !important; 
+    
+    /* Ensures the text is not transparent */
+    opacity: 1; 
+}
 
-/* Live Clock */
-.live-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text-main); letter-spacing: 1px; }
+/* 3. Add a highlight effect when the user clicks on the box */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #3b82f6 !important; /* Blue border on focus */
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important; /* Soft blue glow */
+}
+
+/* 4. Fix the Calendar Icon in the Date input */
+/* In dark mode, the default black calendar icon becomes invisible */
+::-webkit-calendar-picker-indicator {
+    filter: invert(1); /* Makes the icon white */
+    opacity: 0.8;
+    cursor: pointer;
+}
+
+::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+/* 5. Fix the dropdown arrow for Select boxes (if you have any) */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23a0aabf%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px top 50%;
+    background-size: 12px auto;
+}
