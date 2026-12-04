@@ -9,8 +9,8 @@
 }
 
 body {
-    background-color: #121620; /* Deep dark background */
-    color: #e2e8f0; /* Light text */
+    background-color: #121620; /* Your original deep dark background */
+    color: #e2e8f0; 
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -91,7 +91,7 @@ a {
    4. FORM CARDS & CONTAINERS
    ========================================= */
 .card, .form-container, .panel {
-    background-color: #1a202c; /* Card background */
+    background-color: #1e2536; /* Your original card background */
     border: 1px solid #2d3748;
     border-radius: 10px;
     padding: 30px;
@@ -125,22 +125,20 @@ select,
 textarea {
     width: 100%;
     padding: 12px 16px;
-    /* Input Background: slightly lighter than card */
-    background-color: #2d3748; 
-    /* Text Color: pure white so it's readable */
+    /* Your original input background */
+    background-color: #2a3143; 
+    /* FIXED: Pure white text so it's readable */
     color: #ffffff; 
-    /* Border color */
     border: 1px solid #4a5568;
     border-radius: 8px;
     font-size: 15px;
     transition: all 0.2s ease;
 }
 
-/* Placeholder Text (e.g. "e.g. Ravi Kumar") */
+/* FIXED: Placeholder Text (e.g. "e.g. Ravi Kumar") */
 input::placeholder,
 textarea::placeholder {
-    /* A medium-light gray that is readable on dark bg */
-    color: #94a3b8; 
+    color: #9ca3af; /* Readable gray */
     opacity: 1;
 }
 
@@ -151,13 +149,12 @@ textarea:focus {
     outline: none;
     border-color: #3b82f6;
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-    background-color: #2d3748;
 }
 
-/* Fix Date Picker Calendar Icon (Turn black icon to white) */
+/* FIXED: Date Picker Calendar Icon */
 ::-webkit-calendar-picker-indicator {
     filter: invert(1);
-    opacity: 0.7;
+    opacity: 0.8;
     cursor: pointer;
 }
 
@@ -211,7 +208,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
-    background-color: #1a202c;
+    background-color: #1e2536;
     border-radius: 8px;
     overflow: hidden;
 }
@@ -237,12 +234,3 @@ td {
 tr:hover {
     background-color: #2d3748;
 }
-
-/* =========================================
-   8. UTILITY CLASSES
-   ========================================= */
-.text-center { text-align: center; }
-.mt-4 { margin-top: 1.5rem; }
-.mb-4 { margin-bottom: 1.5rem; }
-.flex { display: flex; }
-.gap-4 { gap: 1.5rem; }
