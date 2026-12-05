@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,7 +13,7 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-    <link rel="stylesheet" href="/css/style.css?v=1003">
+    <link rel="stylesheet" href="/css/style.css?v=1004">
 </head>
 
 <body>
@@ -32,31 +32,30 @@
                     aria-controls="topNav"
                     aria-expanded="false"
                     aria-label="Toggle navigation">
+
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="topNav">
 
                 <ul class="navbar-nav me-auto">
-
                     <li class="nav-item">
                         <a class="nav-link" href="/index.html">Dashboard</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="/add.html?v=1003">Add Student</a>
+                        <a class="nav-link" href="/add.html?v=1004">Add Student</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="/manage.html">Manage Students</a>
+                        <a class="nav-link" href="/manage.html?v=1004">Manage Students</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link active" href="/reports.html?v=1003">
+                        <a class="nav-link active" href="/reports.html?v=1004">
                             Reports
                         </a>
                     </li>
-
                 </ul>
 
                 <div class="user-profile-badge shadow-sm">
@@ -90,8 +89,7 @@
 
                     <div class="card-header bg-transparent border-0 pt-4 pb-0">
                         <h5 class="fw-bold mb-0" style="color:#142B4A;">
-                            <i class="bi bi-cash-stack me-2"
-                               style="color:#0D9488;"></i>
+                            <i class="bi bi-cash-stack me-2" style="color:#0D9488;"></i>
                             Pending Fees Report
                         </h5>
                     </div>
@@ -116,10 +114,9 @@
                             step="0.01"
                             required>
 
-                        <button
-                            type="button"
-                            class="btn btn-primary w-100"
-                            onclick="reportPending()">
+                        <button type="button"
+                                class="btn btn-primary w-100"
+                                onclick="reportPending()">
 
                             <i class="bi bi-file-earmark-text me-1"></i>
                             Generate Report
@@ -129,19 +126,22 @@
                 </div>
             </div>
 
-            <!-- Room Occupants -->
+            <!-- Room Occupants Report -->
             <div class="col-md-4">
                 <div class="card h-100 shadow-sm">
 
                     <div class="card-header bg-transparent border-0 pt-4 pb-0">
                         <h5 class="fw-bold mb-0" style="color:#142B4A;">
-                            <i class="bi bi-door-open me-2"
-                               style="color:#0D9488;"></i>
+                            <i class="bi bi-door-open me-2" style="color:#0D9488;"></i>
                             Room Occupants
                         </h5>
                     </div>
 
                     <div class="card-body p-4">
+
+                        <p class="text-muted small">
+                            View all students currently assigned to a particular room.
+                        </p>
 
                         <label for="roomFilter" class="form-label">
                             Enter Room Number:
@@ -153,10 +153,9 @@
                             class="form-control mb-3"
                             placeholder="Example: A-101">
 
-                        <button
-                            type="button"
-                            class="btn btn-primary w-100"
-                            onclick="reportRoom()">
+                        <button type="button"
+                                class="btn btn-primary w-100"
+                                onclick="reportRoom()">
 
                             <i class="bi bi-file-earmark-text me-1"></i>
                             Generate Report
@@ -166,19 +165,22 @@
                 </div>
             </div>
 
-            <!-- Date Range -->
+            <!-- Date Range Report -->
             <div class="col-md-4">
                 <div class="card h-100 shadow-sm">
 
                     <div class="card-header bg-transparent border-0 pt-4 pb-0">
                         <h5 class="fw-bold mb-0" style="color:#142B4A;">
-                            <i class="bi bi-calendar-range me-2"
-                               style="color:#0D9488;"></i>
+                            <i class="bi bi-calendar-range me-2" style="color:#0D9488;"></i>
                             Date Range
                         </h5>
                     </div>
 
                     <div class="card-body p-4">
+
+                        <p class="text-muted small">
+                            Generate an admission report between selected dates.
+                        </p>
 
                         <label for="dateFrom" class="form-label">
                             From Date:
@@ -198,10 +200,9 @@
                             type="date"
                             class="form-control mb-3">
 
-                        <button
-                            type="button"
-                            class="btn btn-primary w-100"
-                            onclick="reportRange()">
+                        <button type="button"
+                                class="btn btn-primary w-100"
+                                onclick="reportRange()">
 
                             <i class="bi bi-file-earmark-text me-1"></i>
                             Generate Report
@@ -223,10 +224,9 @@
          id="toastContainer">
     </div>
 
-    <!-- JavaScript -->
+    <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="/js/app.js?v=1003"></script>
+    <script src="/js/app.js?v=1004"></script>
 
 </body>
 </html>

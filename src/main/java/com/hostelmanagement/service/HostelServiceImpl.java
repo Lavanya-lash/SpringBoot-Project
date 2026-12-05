@@ -52,11 +52,13 @@ public class HostelServiceImpl implements HostelService {
     @Override
     public Page<HostelStudentDTO> getAllStudents(int page, int size) {
 
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by("studentId").descending()
-        );
+        Sort.TypedSort<HostelStudent> studentSort =
+                Sort.sort(HostelStudent.class);
+
+        Sort sort = studentSort.by(HostelStudent::getStudentId)
+                .descending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
 
         return repo.findAll(pageable)
                 .map(e -> toDTO(
@@ -175,9 +177,7 @@ public class HostelServiceImpl implements HostelService {
             );
         }
 
-        long available = Math.max(
-                0, ROOM_CAPACITY - occupied
-        );
+        long available = Math.max(0, ROOM_CAPACITY - occupied);
 
         String status = occupied >= ROOM_CAPACITY
                 ? "FULL"
@@ -295,6 +295,9 @@ public class HostelServiceImpl implements HostelService {
         e.setRoomNumber(dto.getRoomNumber());
         e.setAdmissionDate(dto.getAdmissionDate());
         e.setFeesPaid(dto.getFeesPaid());
+        e.setPendingFees(
+                dto.getTotalFees().subtract(dto.getFeesPaid())
+        );
 
         return e;
     }
