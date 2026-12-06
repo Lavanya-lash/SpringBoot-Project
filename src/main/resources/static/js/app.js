@@ -1,17 +1,19 @@
 
 // =====================================================
-// HOSTELPRO - CLEAN APP.JS
+// HOSTELPRO - UPDATED APP.JS
 // =====================================================
 
 const API = '/api/v1/hostel-students';
+const ROOM_CAPACITY = 3;
 
 let allStudents = [];
 let reportStudents = [];
 let currentReportData = [];
+let currentReportTitle = 'HostelPro Report';
 let revenueChart = null;
 let editingStudentId = null;
-let formInitiallyLoaded = false;
 let formIsDirty = false;
+let formInitiallyLoaded = false;
 
 // =====================================================
 // 1. COMMON HELPERS
@@ -69,8 +71,24 @@ async function getStudents() {
     return [];
 }
 
+function getRoomOccupancy(students) {
+    const occupancy = {};
+
+    students.forEach(student => {
+        const room = String(student.roomNumber || '')
+            .trim()
+            .toUpperCase();
+
+        if (!room) return;
+
+        occupancy[room] = (occupancy[room] || 0) + 1;
+    });
+
+    return occupancy;
+}
+
 // =====================================================
-// 2. FRIENDLY API ERROR HANDLING
+// 2. API ERROR HANDLING
 // =====================================================
 
 async function apiRequest(url, method = 'GET', body = null) {
@@ -90,9 +108,9 @@ async function apiRequest(url, method = 'GET', body = null) {
 
     try {
         response = await fetch(url, options);
-    } catch (error) {
+    } catch {
         throw new Error(
-            'Unable to connect to the server. Please check your internet connection and try again.'
+            'Unable to connect to the server. Please check your internet connection.'
         );
     }
 
@@ -124,21 +142,22 @@ async function apiRequest(url, method = 'GET', body = null) {
         };
 
         throw new Error(
-            message || statusMessages[response.status] ||
-            'The request could not be completed. Please try again.'
+            message ||
+            statusMessages[response.status] ||
+            'The request could not be completed.'
         );
     }
 
     if (response.status === 204) return null;
 
-    const text = await response.text();
+    const responseText = await response.text();
 
-    if (!text) return null;
+    if (!responseText) return null;
 
     try {
-        return JSON.parse(text);
+        return JSON.parse(responseText);
     } catch {
-        return text;
+        return responseText;
     }
 }
 
@@ -157,7 +176,7 @@ function friendlyError(error, fallback) {
 }
 
 // =====================================================
-// 3. PROFESSIONAL TOAST NOTIFICATIONS
+// 3. TOAST NOTIFICATIONS
 // =====================================================
 
 function showToast(message, type = 'success') {
@@ -200,7 +219,6 @@ function showToast(message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = 'toast border-0 shadow mb-2';
     toast.setAttribute('role', 'alert');
-    toast.setAttribute('aria-live', 'polite');
 
     toast.innerHTML = `
         <div class="toast-header">
@@ -234,7 +252,7 @@ function showToast(message, type = 'success') {
 }
 
 // =====================================================
-// 4. PROFESSIONAL CONFIRMATION MODAL
+// 4. CONFIRMATION MODAL
 // =====================================================
 
 function confirmAction({
@@ -314,17 +332,21 @@ async function loadDashboard() {
         const pendingElement = document.getElementById('statPending');
 
         if (studentElement) studentElement.textContent = totalStudents;
-        if (collectedElement) collectedElement.textContent = formatCurrency(collected);
-        if (pendingElement) pendingElement.textContent = formatCurrency(pending);
+        if (collectedElement) {
+            collectedElement.textContent = formatCurrency(collected);
+        }
+        if (pendingElement) {
+            pendingElement.textContent = formatCurrency(pending);
+        }
 
         renderRevenueChart(collected, pending);
         renderRecentAdmissions(allStudents);
         renderDashboardQuickActions();
-
-        await loadDashboardRoomOccupancy();
+        loadDashboardRoomOccupancy();
 
     } catch (error) {
         console.error('Dashboard error:', error);
+
         showToast(
             friendlyError(error, 'Unable to load dashboard information.'),
             'danger'
@@ -403,7 +425,7 @@ function renderDashboardQuickActions() {
     section.className = 'mt-4';
 
     section.innerHTML = `
-        <h5 class="fw-bold mb-3">Quick Actions</h5>
+        <h5 class="fw-bold mb-3">Hostel Management</h5>
 
         <div class="row g-3">
             <div class="col-md-4">
@@ -413,7 +435,7 @@ function renderDashboardQuickActions() {
                         <i class="bi bi-person-plus fs-3 text-primary"></i>
                         <div>
                             <h6 class="fw-bold text-dark mb-1">Add Student</h6>
-                            <small class="text-muted">Register a new student</small>
+                            <small class="text-muted">Register a new resident</small>
                         </div>
                     </div>
                 </a>
@@ -426,7 +448,7 @@ function renderDashboardQuickActions() {
                         <i class="bi bi-people fs-3 text-success"></i>
                         <div>
                             <h6 class="fw-bold text-dark mb-1">Manage Students</h6>
-                            <small class="text-muted">View and manage records</small>
+                            <small class="text-muted">Manage resident records</small>
                         </div>
                     </div>
                 </a>
@@ -436,10 +458,10 @@ function renderDashboardQuickActions() {
                 <a href="/reports.html"
                    class="card h-100 text-decoration-none shadow-sm border-0">
                     <div class="card-body d-flex align-items-center gap-3">
-                        <i class="bi bi-file-earmark-bar-graph fs-3 text-warning"></i>
+                        <i class="bi bi-file-earmark-pdf fs-3 text-warning"></i>
                         <div>
                             <h6 class="fw-bold text-dark mb-1">Reports</h6>
-                            <small class="text-muted">View hostel reports</small>
+                            <small class="text-muted">Generate PDF reports</small>
                         </div>
                     </div>
                 </a>
@@ -479,37 +501,31 @@ function renderDashboardQuickActions() {
     content.appendChild(section);
 }
 
-async function loadDashboardRoomOccupancy() {
+function loadDashboardRoomOccupancy() {
     const roomsElement = document.getElementById('dashboardRooms');
     const bedsElement = document.getElementById('dashboardBeds');
     const fullElement = document.getElementById('dashboardFullRooms');
 
     if (!roomsElement || !bedsElement || !fullElement) return;
 
-    try {
-        const rooms = await apiRequest(`${API}/rooms/occupancy`);
+    const occupancy = getRoomOccupancy(allStudents);
+    const roomNames = Object.keys(occupancy);
 
-        const roomList = Array.isArray(rooms)
-            ? rooms
-            : (Array.isArray(rooms?.content) ? rooms.content : []);
+    const roomsInUse = roomNames.length;
 
-        roomsElement.textContent = roomList.length;
+    const totalAvailableBeds = roomNames.reduce(
+        (sum, room) =>
+            sum + Math.max(0, ROOM_CAPACITY - occupancy[room]),
+        0
+    );
 
-        bedsElement.textContent = roomList.reduce(
-            (sum, room) => sum + Number(room.availableBeds || 0),
-            0
-        );
+    const fullRooms = roomNames.filter(
+        room => occupancy[room] >= ROOM_CAPACITY
+    ).length;
 
-        fullElement.textContent = roomList.filter(
-            room => String(room.status || '').toUpperCase() === 'FULL'
-        ).length;
-
-    } catch (error) {
-        console.error('Room occupancy error:', error);
-        roomsElement.textContent = 'N/A';
-        bedsElement.textContent = 'N/A';
-        fullElement.textContent = 'N/A';
-    }
+    roomsElement.textContent = roomsInUse;
+    bedsElement.textContent = totalAvailableBeds;
+    fullElement.textContent = fullRooms;
 }
 
 // =====================================================
@@ -558,17 +574,24 @@ function getFormValues() {
 }
 
 function validateStudent(student) {
-    if (!student.studentName) return 'Please enter the student name.';
+    if (!student.studentName) {
+        return 'Please enter the student name.';
+    }
 
-    if (!/^[A-Za-z\s.'-]+$/.test(student.studentName)) {
-        return 'Student name should contain valid letters only.';
+    // Allow letters, spaces, dots, apostrophes and hyphens.
+    if (!/^[\p{L}][\p{L} .'-]{1,59}$/u.test(student.studentName) ||
+        student.studentName.replace(/[ .'-]/g, '').length < 2 ||
+        /[ .'-]{2,}/.test(student.studentName)) {
+        return 'Enter a valid student name using letters only.';
     }
 
     if (!/^[A-Z]-[0-9]{3}$/.test(student.roomNumber)) {
-        return 'Please enter a valid room number, for example A-101.';
+        return 'Enter a valid room number, for example A-101.';
     }
 
-    if (!student.admissionDate) return 'Please select the admission date.';
+    if (!student.admissionDate) {
+        return 'Please select the admission date.';
+    }
 
     if (!Number.isFinite(student.totalFees) ||
         !Number.isFinite(student.feesPaid) ||
@@ -579,6 +602,21 @@ function validateStudent(student) {
 
     if (student.feesPaid > student.totalFees) {
         return 'Fees paid cannot be greater than total fees.';
+    }
+
+    return null;
+}
+
+async function validateRoomCapacity(roomNumber, currentStudentId = null) {
+    const students = await getStudents();
+
+    const occupants = students.filter(student =>
+        String(student.roomNumber || '').trim().toUpperCase() === roomNumber &&
+        String(getStudentId(student)) !== String(currentStudentId)
+    );
+
+    if (occupants.length >= ROOM_CAPACITY) {
+        return `Room ${roomNumber} is full. Maximum capacity is ${ROOM_CAPACITY} students per room.`;
     }
 
     return null;
@@ -611,10 +649,12 @@ async function initializeStudentForm() {
 
         } catch (error) {
             console.error('Edit loading error:', error);
+
             showToast(
                 friendlyError(error, 'Unable to load student details.'),
                 'danger'
             );
+
             return;
         }
     }
@@ -637,17 +677,6 @@ async function initializeStudentForm() {
             return;
         }
 
-        if (editingStudentId) {
-            const confirmed = await confirmAction({
-                title: 'Confirm Student Update',
-                message: 'Are you sure you want to save these changes to this student record?',
-                buttonText: 'Yes, Update',
-                buttonClass: 'btn-primary'
-            });
-
-            if (!confirmed) return;
-        }
-
         const submitButton = document.getElementById('submitBtn');
         const originalText = submitButton?.innerHTML;
 
@@ -659,14 +688,38 @@ async function initializeStudentForm() {
         }
 
         try {
+            // Check room capacity before saving.
+            const roomError = await validateRoomCapacity(
+                student.roomNumber,
+                editingStudentId
+            );
+
+            if (roomError) {
+                showToast(roomError, 'warning');
+                return;
+            }
+
             if (editingStudentId) {
+                const confirmed = await confirmAction({
+                    title: 'Confirm Student Update',
+                    message: 'Are you sure you want to save these changes to this student record?',
+                    buttonText: 'Yes, Update',
+                    buttonClass: 'btn-primary'
+                });
+
+                if (!confirmed) return;
+
                 await apiRequest(
                     `${API}/${editingStudentId}`,
                     'PUT',
                     student
                 );
 
-                showToast('Student details have been updated successfully.', 'success');
+                showToast(
+                    'Student details have been updated successfully.',
+                    'success'
+                );
+
                 formIsDirty = false;
 
                 setTimeout(() => {
@@ -676,7 +729,11 @@ async function initializeStudentForm() {
             } else {
                 await apiRequest(API, 'POST', student);
 
-                showToast('New student has been registered successfully.', 'success');
+                showToast(
+                    'New student has been registered successfully.',
+                    'success'
+                );
+
                 form.reset();
                 form.classList.remove('was-validated');
                 formIsDirty = false;
@@ -686,7 +743,7 @@ async function initializeStudentForm() {
             console.error('Student save error:', error);
 
             showToast(
-                friendlyError(error, 'Unable to save student details. Please try again.'),
+                friendlyError(error, 'Unable to save student details.'),
                 'danger'
             );
 
@@ -694,13 +751,10 @@ async function initializeStudentForm() {
             if (submitButton) {
                 submitButton.disabled = false;
 
-                if (!editingStudentId) {
-                    submitButton.innerHTML = originalText ||
-                        '<i class="bi bi-check-circle me-1"></i>Save Student';
-                } else {
-                    submitButton.innerHTML =
-                        '<i class="bi bi-check-circle me-1"></i>Update Student';
-                }
+                submitButton.innerHTML = originalText ||
+                    (editingStudentId
+                        ? '<i class="bi bi-check-circle me-1"></i>Update Student'
+                        : '<i class="bi bi-check-circle me-1"></i>Save Student');
             }
         }
     });
@@ -781,6 +835,8 @@ function renderStudentTable(students) {
                 </td>
             </tr>
         `;
+
+        toggleRow();
         return;
     }
 
@@ -829,6 +885,8 @@ function renderStudentTable(students) {
             </tr>
         `;
     }).join('');
+
+    toggleRow();
 }
 
 function filterTable() {
@@ -894,7 +952,10 @@ async function deleteStudent(id) {
     try {
         await apiRequest(`${API}/${id}`, 'DELETE');
 
-        showToast(`${studentName}'s record has been deleted successfully.`, 'success');
+        showToast(
+            `${studentName}'s record has been deleted successfully.`,
+            'success'
+        );
 
         await loadStudents();
 
@@ -902,13 +963,12 @@ async function deleteStudent(id) {
         console.error('Delete error:', error);
 
         showToast(
-            friendlyError(error, 'Unable to delete this student. Please try again.'),
+            friendlyError(error, 'Unable to delete this student.'),
             'danger'
         );
     }
 }
 
-// Expose the delete function for HTML onclick handlers.
 window.deleteStudent = deleteStudent;
 
 async function deleteSelected() {
@@ -949,7 +1009,10 @@ async function deleteSelected() {
         console.error('Bulk delete error:', error);
 
         showToast(
-            friendlyError(error, 'Some student records could not be deleted. Please refresh and check the records.'),
+            friendlyError(
+                error,
+                'Some student records could not be deleted. Please refresh and check the records.'
+            ),
             'danger'
         );
 
@@ -1027,7 +1090,10 @@ async function loadReportStudents() {
 
     } catch (error) {
         console.error('Report loading error:', error);
-        showToast('Unable to load report data.', 'danger');
+        showToast(
+            friendlyError(error, 'Unable to load report data.'),
+            'danger'
+        );
         return false;
     }
 }
@@ -1036,6 +1102,9 @@ function displayReport(title, students, enteredAmount = null) {
     const reportBox = document.getElementById('reportBox');
 
     if (!reportBox) return;
+
+    currentReportTitle = title;
+    currentReportData = [...students];
 
     const totalFees = students.reduce(
         (sum, student) => sum + Number(student.totalFees || 0),
@@ -1054,13 +1123,24 @@ function displayReport(title, students, enteredAmount = null) {
 
     reportBox.innerHTML = `
         <div class="card border-0 shadow-sm p-3">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold">${escapeHTML(title)}</h5>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0">${escapeHTML(title)}</h5>
 
-                <button class="btn btn-success btn-sm"
-                        onclick="exportReportCSV()">
-                    <i class="bi bi-download me-1"></i>Export CSV
-                </button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-danger btn-sm"
+                            type="button"
+                            onclick="exportReportPDF()">
+                        <i class="bi bi-file-earmark-pdf me-1"></i>
+                        Download PDF
+                    </button>
+
+                    <button class="btn btn-outline-success btn-sm"
+                            type="button"
+                            onclick="exportReportCSV()">
+                        <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                        Export CSV
+                    </button>
+                </div>
             </div>
 
             ${enteredAmount !== null ? `
@@ -1120,8 +1200,12 @@ function displayReport(title, students, enteredAmount = null) {
                                 <td>${escapeHTML(student.studentName)}</td>
                                 <td>${escapeHTML(student.roomNumber)}</td>
                                 <td>${formatCurrency(student.totalFees)}</td>
-                                <td class="text-success">${formatCurrency(student.feesPaid)}</td>
-                                <td class="text-danger fw-bold">${formatCurrency(getPendingFees(student))}</td>
+                                <td class="text-success">
+                                    ${formatCurrency(student.feesPaid)}
+                                </td>
+                                <td class="text-danger fw-bold">
+                                    ${formatCurrency(getPendingFees(student))}
+                                </td>
                             </tr>
                         `).join('') || `
                             <tr>
@@ -1135,6 +1219,11 @@ function displayReport(title, students, enteredAmount = null) {
             </div>
         </div>
     `;
+
+    reportBox.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
 }
 
 window.reportPending = async function () {
@@ -1158,7 +1247,6 @@ window.reportPending = async function () {
         student => getPendingFees(student) >= amount
     );
 
-    currentReportData = matching;
     displayReport('Pending Fees Comparison Report', matching, amount);
 
     showToast(`${matching.length} matching student(s) found.`, 'success');
@@ -1176,11 +1264,11 @@ window.reportRoom = async function () {
     if (!await loadReportStudents()) return;
 
     const matching = reportStudents.filter(
-        student => String(student.roomNumber || '').toUpperCase() === room
+        student =>
+            String(student.roomNumber || '').trim().toUpperCase() === room
     );
 
-    currentReportData = matching;
-    displayReport(`Room ${room} Report`, matching);
+    displayReport(`Room ${room} Occupancy Report`, matching);
 
     showToast(`${matching.length} student(s) found.`, 'success');
 };
@@ -1206,11 +1294,249 @@ window.reportRange = async function () {
         return date >= from && date <= to;
     });
 
-    currentReportData = matching;
     displayReport(`Admissions Report: ${from} to ${to}`, matching);
 
     showToast(`${matching.length} student(s) found.`, 'success');
 };
+
+// =====================================================
+// 12. PDF EXPORT
+// =====================================================
+
+async function loadPDFLibrary() {
+    if (window.jspdf?.jsPDF) {
+        return window.jspdf.jsPDF;
+    }
+
+    return new Promise((resolve, reject) => {
+        const existingScript = document.querySelector(
+            'script[data-hostelpro-jspdf]'
+        );
+
+        if (existingScript) {
+            existingScript.addEventListener('load', () => {
+                if (window.jspdf?.jsPDF) {
+                    resolve(window.jspdf.jsPDF);
+                } else {
+                    reject(new Error('PDF library could not be loaded.'));
+                }
+            }, { once: true });
+
+            existingScript.addEventListener('error', () => {
+                reject(new Error('Unable to load the PDF library.'));
+            }, { once: true });
+
+            return;
+        }
+
+        const script = document.createElement('script');
+
+        script.src =
+            'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+
+        script.dataset.hostelproJspdf = 'true';
+
+        script.onload = () => {
+            if (window.jspdf?.jsPDF) {
+                resolve(window.jspdf.jsPDF);
+            } else {
+                reject(new Error('PDF library could not be initialized.'));
+            }
+        };
+
+        script.onerror = () => {
+            reject(new Error('Unable to load the PDF library. Check your internet connection.'));
+        };
+
+        document.head.appendChild(script);
+    });
+}
+
+async function exportReportPDF() {
+    if (!currentReportData.length) {
+        showToast('There is no report data to export.', 'warning');
+        return;
+    }
+
+    try {
+        showToast('Preparing your PDF report...', 'info');
+
+        const jsPDF = await loadPDFLibrary();
+
+        const doc = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+        });
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+
+        const totalFees = currentReportData.reduce(
+            (sum, student) => sum + Number(student.totalFees || 0),
+            0
+        );
+
+        const collected = currentReportData.reduce(
+            (sum, student) => sum + Number(student.feesPaid || 0),
+            0
+        );
+
+        const pending = currentReportData.reduce(
+            (sum, student) => sum + getPendingFees(student),
+            0
+        );
+
+        const generatedDate = new Date().toLocaleString('en-IN');
+
+        // PDF heading
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        doc.text('HOSTELPRO', 14, 17);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text('Hostel Management System', 14, 23);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text(currentReportTitle, 14, 35);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.text(`Generated: ${generatedDate}`, 14, 42);
+
+        // Summary
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+
+        doc.text(
+            `Students: ${currentReportData.length}`,
+            14,
+            54
+        );
+
+        doc.text(
+            `Total Fees: INR ${totalFees.toFixed(2)}`,
+            85,
+            54
+        );
+
+        doc.text(
+            `Collected: INR ${collected.toFixed(2)}`,
+            165,
+            54
+        );
+
+        doc.text(
+            `Pending: INR ${pending.toFixed(2)}`,
+            245,
+            54
+        );
+
+        // Table heading
+        let y = 67;
+        const columns = [
+            { title: 'Student ID', x: 14 },
+            { title: 'Student Name', x: 43 },
+            { title: 'Room', x: 112 },
+            { title: 'Total Fees (INR)', x: 145 },
+            { title: 'Paid (INR)', x: 190 },
+            { title: 'Pending (INR)', x: 235 }
+        ];
+
+        function drawTableHeader() {
+            doc.setFillColor(20, 43, 74);
+            doc.rect(12, y - 6, pageWidth - 24, 10, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9);
+
+            columns.forEach(column => {
+                doc.text(column.title, column.x, y);
+            });
+
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'normal');
+            y += 12;
+        }
+
+        drawTableHeader();
+
+        currentReportData.forEach((student, index) => {
+            if (y > pageHeight - 18) {
+                doc.addPage();
+                y = 18;
+                drawTableHeader();
+            }
+
+            if (index % 2 === 0) {
+                doc.setFillColor(245, 247, 250);
+                doc.rect(12, y - 6, pageWidth - 24, 9, 'F');
+            }
+
+            doc.setFontSize(8);
+
+            const values = [
+                `#${getStudentId(student)}`,
+                String(student.studentName || '').substring(0, 32),
+                String(student.roomNumber || ''),
+                Number(student.totalFees || 0).toFixed(2),
+                Number(student.feesPaid || 0).toFixed(2),
+                getPendingFees(student).toFixed(2)
+            ];
+
+            values.forEach((value, columnIndex) => {
+                doc.text(
+                    String(value),
+                    columns[columnIndex].x,
+                    y
+                );
+            });
+
+            y += 9;
+        });
+
+        // Footer on each page
+        const pageCount = doc.internal.getNumberOfPages();
+
+        for (let page = 1; page <= pageCount; page++) {
+            doc.setPage(page);
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'normal');
+
+            doc.text(
+                'HostelPro - Confidential Management Report',
+                14,
+                pageHeight - 8
+            );
+
+            doc.text(
+                `Page ${page} of ${pageCount}`,
+                pageWidth - 14,
+                pageHeight - 8,
+                { align: 'right' }
+            );
+        }
+
+        const filename = currentReportTitle
+            .replace(/[^a-z0-9]+/gi, '_')
+            .replace(/^_|_$/g, '');
+
+        doc.save(`HostelPro_${filename}.pdf`);
+
+        showToast('PDF report downloaded successfully.', 'success');
+
+    } catch (error) {
+        console.error('PDF export error:', error);
+
+        showToast(
+            friendlyError(error, 'Unable to generate the PDF report.'),
+            'danger'
+        );
+    }
+}
 
 function exportReportCSV() {
     if (!currentReportData.length) {
@@ -1237,9 +1563,15 @@ function exportReportCSV() {
     ]);
 
     downloadCSV(headers, rows, 'HostelPro_Report.csv');
+
     showToast('Report exported successfully.', 'success');
 }
 
+// =====================================================
+// 13. EXPOSE FUNCTIONS FOR HTML BUTTONS
+// =====================================================
+
+window.exportReportPDF = exportReportPDF;
 window.exportReportCSV = exportReportCSV;
 window.exportToCSV = exportToCSV;
 window.filterTable = filterTable;
@@ -1248,7 +1580,7 @@ window.toggleAll = toggleAll;
 window.deleteSelected = deleteSelected;
 
 // =====================================================
-// 12. INITIALIZE PAGE
+// 14. INITIALIZE PAGE
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -4,21 +4,35 @@ package com.hostelmanagement.dto;
 public class RoomOccupancyDTO {
 
     private String roomNumber;
+
     private long occupiedMembers;
+
     private long availableBeds;
+
     private long capacity;
+
     private String status;
+
+    // Maximum students allowed in one room
+    private static final long ROOM_CAPACITY = 3;
 
     public RoomOccupancyDTO() {
     }
 
     public RoomOccupancyDTO(String roomNumber, long occupiedMembers,
             long availableBeds, long capacity, String status) {
+
         this.roomNumber = roomNumber;
-        this.occupiedMembers = occupiedMembers;
-        this.availableBeds = availableBeds;
-        this.capacity = capacity;
-        this.status = status;
+
+        this.capacity = ROOM_CAPACITY;
+
+        this.occupiedMembers = Math.max(0, Math.min(occupiedMembers, ROOM_CAPACITY));
+
+        this.availableBeds = ROOM_CAPACITY - this.occupiedMembers;
+
+        this.status = this.occupiedMembers >= ROOM_CAPACITY
+                ? "FULL"
+                : "AVAILABLE";
     }
 
     public String getRoomNumber() {
@@ -34,7 +48,10 @@ public class RoomOccupancyDTO {
     }
 
     public void setOccupiedMembers(long occupiedMembers) {
-        this.occupiedMembers = occupiedMembers;
+        this.occupiedMembers = Math.max(0,
+                Math.min(occupiedMembers, ROOM_CAPACITY));
+
+        updateOccupancy();
     }
 
     public long getAvailableBeds() {
@@ -42,7 +59,8 @@ public class RoomOccupancyDTO {
     }
 
     public void setAvailableBeds(long availableBeds) {
-        this.availableBeds = availableBeds;
+        this.availableBeds = Math.max(0,
+                Math.min(availableBeds, ROOM_CAPACITY));
     }
 
     public long getCapacity() {
@@ -50,7 +68,7 @@ public class RoomOccupancyDTO {
     }
 
     public void setCapacity(long capacity) {
-        this.capacity = capacity;
+        this.capacity = ROOM_CAPACITY;
     }
 
     public String getStatus() {
@@ -59,5 +77,13 @@ public class RoomOccupancyDTO {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    private void updateOccupancy() {
+        this.capacity = ROOM_CAPACITY;
+        this.availableBeds = ROOM_CAPACITY - this.occupiedMembers;
+        this.status = this.occupiedMembers >= ROOM_CAPACITY
+                ? "FULL"
+                : "AVAILABLE";
     }
 }

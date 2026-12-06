@@ -1,0 +1,761 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HostelPro | Room Management</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/style.css?v=1007">
+
+    <style>
+        body {
+            background: #f4f6fa;
+            color: #243247;
+        }
+
+        .navbar {
+            background: #142b4a;
+        }
+
+        .page-header {
+            background: linear-gradient(115deg, #142b4a, #244d78);
+            color: white;
+            border-radius: 14px;
+            padding: 26px 30px;
+            box-shadow: 0 5px 18px rgba(20, 43, 74, 0.12);
+        }
+
+        .page-header p {
+            color: #d9e5f2;
+            margin-bottom: 0;
+        }
+
+        .section-card {
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(25, 42, 70, 0.06);
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 43px;
+        }
+
+        .table thead th {
+            background: #f1f4f8;
+            color: #526176;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .hostel-badge {
+            background: #e8f0ff;
+            color: #2454a6;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        footer {
+            background: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+
+        <div class="container-fluid px-4">
+
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="bi bi-building me-2"></i>HostelPro
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <ul class="navbar-nav ms-auto gap-lg-3">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="add.html">
+                            <i class="bi bi-person-plus me-1"></i>Add Student
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="manage.html">
+                            <i class="bi bi-people me-1"></i>Manage Students
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="reports.html">
+                            <i class="bi bi-file-earmark-bar-graph me-1"></i>Reports
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="rooms.html">
+                            <i class="bi bi-door-closed me-1"></i>Room Management
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container-fluid px-4 py-4">
+
+        <!-- PAGE HEADER -->
+        <section class="page-header mb-4">
+
+            <div class="row align-items-center g-3">
+
+                <div class="col-md-8">
+
+                    <div class="small mb-2 text-uppercase"
+                         style="color: #c5d8ee; letter-spacing: 1px;">
+                        Hostel Administration
+                    </div>
+
+                    <h2 class="fw-bold mb-2">
+                        Room Management
+                    </h2>
+
+                    <p>
+                        Manage hostel blocks, floors, rooms and room capacity.
+                    </p>
+
+                </div>
+
+                <div class="col-md-4 text-md-end">
+
+                    <div class="fw-semibold">
+                        <i class="bi bi-door-closed me-2"></i>
+                        Room Administration
+                    </div>
+
+                    <small style="color: #d9e5f2;">
+                        Boys' and Girls' Hostels
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HOSTEL FILTER -->
+        <div class="card section-card mb-4">
+
+            <div class="card-body p-4">
+
+                <div class="row align-items-end g-3">
+
+                    <div class="col-md-5">
+
+                        <label for="filterHostel" class="form-label">
+                            Select Hostel
+                        </label>
+
+                        <select id="filterHostel" class="form-select">
+
+                            <option value="">All Hostels</option>
+                            <option value="BOYS">Boys Hostel</option>
+                            <option value="GIRLS">Girls Hostel</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <button class="btn btn-outline-primary w-100"
+                                type="button"
+                                id="refreshButton">
+
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Refresh Rooms
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ADD ROOM AND ROOM LIST -->
+        <div class="row g-4">
+
+            <!-- ADD ROOM FORM -->
+            <div class="col-lg-4">
+
+                <div class="card section-card h-100">
+
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+
+                        <h5 class="fw-bold mb-1">
+                            <i class="bi bi-plus-circle text-primary me-2"></i>
+                            Add New Room
+                        </h5>
+
+                        <small class="text-muted">
+                            Enter the room details below
+                        </small>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <form id="roomForm">
+
+                            <div class="mb-3">
+
+                                <label for="hostelType" class="form-label">
+                                    Hostel Type *
+                                </label>
+
+                                <select id="hostelType"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">Select Hostel</option>
+                                    <option value="BOYS">Boys Hostel</option>
+                                    <option value="GIRLS">Girls Hostel</option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="mb-3">
+
+                                <label for="block" class="form-label">
+                                    Block *
+                                </label>
+
+                                <input type="text"
+                                       id="block"
+                                       class="form-control"
+                                       placeholder="Example: A"
+                                       maxlength="30"
+                                       required>
+
+                            </div>
+
+
+                            <div class="mb-3">
+
+                                <label for="floor" class="form-label">
+                                    Floor *
+                                </label>
+
+                                <select id="floor"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="">Select Floor</option>
+                                    <option value="0">Ground Floor</option>
+                                    <option value="1">First Floor</option>
+                                    <option value="2">Second Floor</option>
+                                    <option value="3">Third Floor</option>
+                                    <option value="4">Fourth Floor</option>
+                                    <option value="5">Fifth Floor</option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="mb-3">
+
+                                <label for="roomNumber" class="form-label">
+                                    Room Number *
+                                </label>
+
+                                <input type="text"
+                                       id="roomNumber"
+                                       class="form-control"
+                                       placeholder="Example: A-101"
+                                       pattern="[A-Z]-[0-9]{3}"
+                                       title="Enter room number like A-101"
+                                       maxlength="5"
+                                       required>
+
+                                <small class="text-muted">
+                                    Format: A-101, B-201, etc.
+                                </small>
+
+                            </div>
+
+
+                            <div class="mb-4">
+
+                                <label for="capacity" class="form-label">
+                                    Room Capacity *
+                                </label>
+
+                                <input type="number"
+                                       id="capacity"
+                                       class="form-control"
+                                       min="1"
+                                       max="20"
+                                       placeholder="Example: 3"
+                                       required>
+
+                            </div>
+
+
+                            <button type="submit"
+                                    id="saveRoomButton"
+                                    class="btn btn-primary w-100">
+
+                                <i class="bi bi-plus-lg me-2"></i>
+                                Add Room
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ROOM TABLE -->
+            <div class="col-lg-8">
+
+                <div class="card section-card h-100">
+
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-grid text-primary me-2"></i>
+                                    Registered Rooms
+                                </h5>
+
+                                <small class="text-muted">
+                                    Rooms currently registered in the system
+                                </small>
+
+                            </div>
+
+                            <span class="badge text-bg-primary"
+                                  id="roomCount">
+                                0 Rooms
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-body px-4">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover align-middle">
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Room</th>
+                                        <th>Hostel</th>
+                                        <th>Block</th>
+                                        <th>Floor</th>
+                                        <th>Capacity</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="roomTableBody">
+
+                                    <tr>
+                                        <td colspan="5"
+                                            class="text-center text-muted py-4">
+                                            Loading rooms...
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div id="roomMessage"
+                             class="text-center text-muted small mt-2">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container position-fixed top-0 end-0 p-3"
+         id="toastContainer"
+         style="z-index: 1100;">
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="text-center py-3 mt-4 border-top">
+
+        <small class="text-muted">
+            © 2026 HostelPro Management System. All rights reserved.
+        </small>
+
+    </footer>
+
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- ROOM MANAGEMENT JAVASCRIPT -->
+    <script>
+
+        const API_URL = "/api/v1/rooms";
+
+        const roomForm = document.getElementById("roomForm");
+        const roomTableBody = document.getElementById("roomTableBody");
+        const filterHostel = document.getElementById("filterHostel");
+        const roomCount = document.getElementById("roomCount");
+        const roomMessage = document.getElementById("roomMessage");
+        const saveRoomButton = document.getElementById("saveRoomButton");
+
+
+        function showMessage(message, type = "success") {
+
+            const toastContainer = document.getElementById("toastContainer");
+
+            const toastElement = document.createElement("div");
+
+            toastElement.className = `toast align-items-center text-bg-${type} border-0`;
+
+            toastElement.setAttribute("role", "alert");
+
+            const row = document.createElement("div");
+            row.className = "d-flex";
+
+            const body = document.createElement("div");
+            body.className = "toast-body";
+            body.textContent = message;
+
+            const closeButton = document.createElement("button");
+            closeButton.type = "button";
+            closeButton.className = "btn-close btn-close-white me-2 m-auto";
+            closeButton.setAttribute("data-bs-dismiss", "toast");
+
+            row.appendChild(body);
+            row.appendChild(closeButton);
+            toastElement.appendChild(row);
+            toastContainer.appendChild(toastElement);
+
+            const toast = new bootstrap.Toast(toastElement, {
+                delay: 3500
+            });
+
+            toast.show();
+
+            toastElement.addEventListener("hidden.bs.toast", () => {
+                toastElement.remove();
+            });
+        }
+
+
+        async function loadRooms() {
+
+            roomTableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        Loading rooms...
+                    </td>
+                </tr>
+            `;
+
+            roomMessage.textContent = "";
+
+            try {
+
+                const selectedHostel = filterHostel.value;
+
+                let url = API_URL;
+
+                if (selectedHostel) {
+                    url += "?hostelType=" + encodeURIComponent(selectedHostel);
+                }
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Unable to load rooms. HTTP " + response.status);
+                }
+
+                const rooms = await response.json();
+
+                displayRooms(rooms);
+
+            } catch (error) {
+
+                roomTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-danger py-4">
+                            Could not load rooms. Please check the server.
+                        </td>
+                    </tr>
+                `;
+
+                roomCount.textContent = "0 Rooms";
+
+                roomMessage.textContent = error.message;
+
+            }
+
+        }
+
+
+        function displayRooms(rooms) {
+
+            roomTableBody.innerHTML = "";
+
+            if (!Array.isArray(rooms) || rooms.length === 0) {
+
+                roomTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            <i class="bi bi-door-open fs-3 d-block mb-2"></i>
+                            No rooms found. Add your first room.
+                        </td>
+                    </tr>
+                `;
+
+                roomCount.textContent = "0 Rooms";
+                return;
+            }
+
+            roomCount.textContent = rooms.length + " Rooms";
+
+            rooms.forEach(room => {
+
+                const row = document.createElement("tr");
+
+                const roomCell = document.createElement("td");
+                const roomName = document.createElement("strong");
+                roomName.textContent = room.roomNumber ?? "-";
+                roomCell.appendChild(roomName);
+
+                const hostelCell = document.createElement("td");
+                const hostelBadge = document.createElement("span");
+                hostelBadge.className = "hostel-badge";
+                hostelBadge.textContent =
+                    room.hostelType === "BOYS" ? "Boys" : "Girls";
+                hostelCell.appendChild(hostelBadge);
+
+                const blockCell = document.createElement("td");
+                blockCell.textContent = room.block ?? "-";
+
+                const floorCell = document.createElement("td");
+                floorCell.textContent =
+                    Number(room.floor) === 0 ? "Ground" : room.floor;
+
+                const capacityCell = document.createElement("td");
+                capacityCell.textContent = room.capacity ?? "-";
+
+                row.appendChild(roomCell);
+                row.appendChild(hostelCell);
+                row.appendChild(blockCell);
+                row.appendChild(floorCell);
+                row.appendChild(capacityCell);
+
+                roomTableBody.appendChild(row);
+
+            });
+
+        }
+
+
+        roomForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const roomNumber = document.getElementById("roomNumber")
+                .value.trim().toUpperCase();
+
+            const roomData = {
+
+                hostelType: document.getElementById("hostelType").value,
+
+                block: document.getElementById("block")
+                    .value.trim().toUpperCase(),
+
+                floor: Number(document.getElementById("floor").value),
+
+                roomNumber: roomNumber,
+
+                capacity: Number(document.getElementById("capacity").value),
+
+                active: true
+
+            };
+
+
+            if (!roomData.hostelType) {
+                showMessage("Please select a hostel.", "danger");
+                return;
+            }
+
+            if (!/^[A-Z]-[0-9]{3}$/.test(roomData.roomNumber)) {
+                showMessage("Room number must look like A-101.", "danger");
+                return;
+            }
+
+            if (!roomData.block) {
+                showMessage("Please enter the block name.", "danger");
+                return;
+            }
+
+            if (!Number.isInteger(roomData.floor) || roomData.floor < 0) {
+                showMessage("Please select a valid floor.", "danger");
+                return;
+            }
+
+            if (!Number.isInteger(roomData.capacity) ||
+                roomData.capacity < 1 ||
+                roomData.capacity > 20) {
+
+                showMessage("Room capacity must be between 1 and 20.", "danger");
+                return;
+            }
+
+
+            saveRoomButton.disabled = true;
+
+            saveRoomButton.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Saving...
+            `;
+
+
+            try {
+
+                const response = await fetch(API_URL, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(roomData)
+
+                });
+
+
+                if (!response.ok) {
+
+                    const errorText = await response.text();
+
+                    throw new Error(
+                        errorText || "Unable to add room. HTTP " + response.status
+                    );
+
+                }
+
+
+                showMessage("Room added successfully!");
+
+                roomForm.reset();
+
+                filterHostel.value = roomData.hostelType;
+
+                await loadRooms();
+
+
+            } catch (error) {
+
+                showMessage(error.message, "danger");
+
+            } finally {
+
+                saveRoomButton.disabled = false;
+
+                saveRoomButton.innerHTML = `
+                    <i class="bi bi-plus-lg me-2"></i>
+                    Add Room
+                `;
+
+            }
+
+        });
+
+
+        filterHostel.addEventListener("change", loadRooms);
+
+        document.getElementById("refreshButton")
+            .addEventListener("click", loadRooms);
+
+
+        // Load rooms when the page opens
+        loadRooms();
+
+    </script>
+
+</body>
+</html>

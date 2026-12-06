@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 @Service
@@ -142,7 +144,7 @@ public class HostelServiceImpl implements HostelService {
             throw new BusinessException("Room number is required");
         }
 
-        return repo.findByRoomNumber(roomNo)
+        return repo.findByRoomNumber(roomNo.trim())
                 .stream()
                 .map(e -> toDTO(
                         e,
@@ -155,7 +157,53 @@ public class HostelServiceImpl implements HostelService {
     @Override
     public List<RoomOccupancyDTO> getRoomOccupancy() {
 
-        return repo.findRoomOccupancy();
+        // Get actual student records from database
+        List<HostelStudent> students = repo.findAll();
+
+        // Count students in each room
+        // TreeMap keeps room numbers sorted
+        Map<String, Long> roomCounts = new TreeMap<>();
+
+        for (HostelStudent student : students) {
+
+            String roomNo = student.getRoomNumber();
+
+            if (roomNo == null || roomNo.isBlank()) {
+                continue;
+            }
+
+            String normalizedRoom = roomNo.trim().toUpperCase();
+
+            roomCounts.merge(normalizedRoom, 1L, Long::sum);
+        }
+
+        // Calculate occupancy for every room
+        return roomCounts.entrySet()
+                .stream()
+                .map(entry -> {
+
+                    String roomNo = entry.getKey();
+
+                    long occupied = entry.getValue();
+
+                    long available = Math.max(
+                            0,
+                            ROOM_CAPACITY - occupied
+                    );
+
+                    String status = occupied >= ROOM_CAPACITY
+                            ? "FULL"
+                            : "AVAILABLE";
+
+                    return new RoomOccupancyDTO(
+                            roomNo,
+                            occupied,
+                            available,
+                            ROOM_CAPACITY,
+                            status
+                    );
+                })
+                .collect(Collectors.toList());
     }
 
     // GET OCCUPANCY OF ONE ROOM
@@ -170,21 +218,27 @@ public class HostelServiceImpl implements HostelService {
         long occupied;
 
         if (excludeStudentId == null) {
-            occupied = repo.countByRoomNumber(roomNo);
+
+            occupied = repo.countByRoomNumber(roomNo.trim());
+
         } else {
+
             occupied = repo.countByRoomNumberAndStudentIdNot(
-                    roomNo, excludeStudentId
+                    roomNo.trim(), excludeStudentId
             );
         }
 
-        long available = Math.max(0, ROOM_CAPACITY - occupied);
+        long available = Math.max(
+                0,
+                ROOM_CAPACITY - occupied
+        );
 
         String status = occupied >= ROOM_CAPACITY
                 ? "FULL"
                 : "AVAILABLE";
 
         return new RoomOccupancyDTO(
-                roomNo,
+                roomNo.trim(),
                 occupied,
                 available,
                 ROOM_CAPACITY,
@@ -203,14 +257,18 @@ public class HostelServiceImpl implements HostelService {
         long occupied;
 
         if (excludeStudentId == null) {
-            occupied = repo.countByRoomNumber(roomNo);
+
+            occupied = repo.countByRoomNumber(roomNo.trim());
+
         } else {
+
             occupied = repo.countByRoomNumberAndStudentIdNot(
-                    roomNo, excludeStudentId
+                    roomNo.trim(), excludeStudentId
             );
         }
 
         if (occupied >= ROOM_CAPACITY) {
+
             throw new BusinessException(
                     "Room " + roomNo
                     + " is full. Maximum capacity is 3 students. "
@@ -295,6 +353,7 @@ public class HostelServiceImpl implements HostelService {
         e.setRoomNumber(dto.getRoomNumber());
         e.setAdmissionDate(dto.getAdmissionDate());
         e.setFeesPaid(dto.getFeesPaid());
+
         e.setPendingFees(
                 dto.getTotalFees().subtract(dto.getFeesPaid())
         );
