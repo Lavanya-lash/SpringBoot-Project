@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>HostelPro | Room Management</title>
+    <title>HMS | Room Management</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -14,16 +14,90 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet">
 
-    <link rel="stylesheet" href="/css/style.css?v=1007">
+    <link rel="stylesheet" href="/css/style.css?v=1010">
 
     <style>
         body {
             background: #f4f6fa;
             color: #243247;
+            margin: 0;
         }
 
-        .navbar {
+        /* SIDEBAR */
+        .hms-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100vh;
             background: #142b4a;
+            color: white;
+            padding: 25px 16px;
+            z-index: 1050;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            font-size: 23px;
+            font-weight: 700;
+            padding: 5px 12px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-brand i {
+            margin-right: 9px;
+            color: #8dbbff;
+        }
+
+        .sidebar-label {
+            color: #9fb2ca;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            color: #d5dfec;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .sidebar-link i {
+            font-size: 18px;
+        }
+
+        .sidebar-link:hover {
+            background: rgba(255,255,255,0.10);
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background: #315b89;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            margin-left: 250px;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .mobile-topbar {
+            display: none;
         }
 
         .page-header {
@@ -31,7 +105,7 @@
             color: white;
             border-radius: 14px;
             padding: 26px 30px;
-            box-shadow: 0 5px 18px rgba(20, 43, 74, 0.12);
+            box-shadow: 0 5px 18px rgba(20,43,74,0.12);
         }
 
         .page-header p {
@@ -42,7 +116,7 @@
         .section-card {
             border: 0;
             border-radius: 12px;
-            box-shadow: 0 3px 14px rgba(25, 42, 70, 0.06);
+            box-shadow: 0 3px 14px rgba(25,42,70,0.06);
         }
 
         .form-label {
@@ -78,72 +152,127 @@
         footer {
             background: white;
         }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+
+            .hms-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .hms-sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.4);
+                z-index: 1040;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .mobile-topbar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                background: white;
+                padding: 13px 16px;
+                margin: -15px -15px 22px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+
+            .mobile-brand {
+                font-weight: 700;
+                font-size: 19px;
+                color: #142b4a;
+            }
+
+            .mobile-menu-btn {
+                border: 0;
+                background: #142b4a;
+                color: white;
+                border-radius: 7px;
+                padding: 7px 12px;
+            }
+
+            .page-header {
+                padding: 22px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-    <!-- NAVIGATION -->
-    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+    <!-- SIDEBAR -->
+    <aside class="hms-sidebar" id="hmsSidebar">
 
-        <div class="container-fluid px-4">
+        <div class="sidebar-brand">
+            <i class="bi bi-building"></i> HMS
+        </div>
 
-            <a class="navbar-brand fw-bold" href="index.html">
-                <i class="bi bi-building me-2"></i>HostelPro
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <nav>
+            <a href="/index.html" class="sidebar-link">
+                <i class="bi bi-speedometer2"></i>
+                Dashboard
             </a>
 
-            <button class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavbar">
+            <a href="/add.html" class="sidebar-link">
+                <i class="bi bi-person-plus"></i>
+                Add Student
+            </a>
 
-                <span class="navbar-toggler-icon"></span>
+            <a href="/manage.html" class="sidebar-link">
+                <i class="bi bi-people"></i>
+                Manage Students
+            </a>
 
-            </button>
+            <a href="/rooms.html" class="sidebar-link active">
+                <i class="bi bi-door-closed"></i>
+                Room Management
+            </a>
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
+            <a href="/reports.html" class="sidebar-link">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+                Reports
+            </a>
+        </nav>
 
-                <ul class="navbar-nav ms-auto gap-lg-3">
+    </aside>
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.html">
-                            <i class="bi bi-speedometer2 me-1"></i>Dashboard
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="add.html">
-                            <i class="bi bi-person-plus me-1"></i>Add Student
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="manage.html">
-                            <i class="bi bi-people me-1"></i>Manage Students
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" href="reports.html">
-                            <i class="bi bi-file-earmark-bar-graph me-1"></i>Reports
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link active" href="rooms.html">
-                            <i class="bi bi-door-closed me-1"></i>Room Management
-                        </a>
-                    </li>
-
-                </ul>
-
-            </div>
-        </div>
-    </nav>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 
     <!-- MAIN CONTENT -->
-    <main class="container-fluid px-4 py-4">
+    <main class="main-content">
+
+        <!-- MOBILE NAVIGATION -->
+        <div class="mobile-topbar">
+
+            <div class="mobile-brand">
+                <i class="bi bi-building me-2"></i>HMS
+            </div>
+
+            <button class="mobile-menu-btn"
+                    type="button"
+                    id="mobileMenuButton">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+
+        </div>
+
 
         <!-- PAGE HEADER -->
         <section class="page-header mb-4">
@@ -153,7 +282,7 @@
                 <div class="col-md-8">
 
                     <div class="small mb-2 text-uppercase"
-                         style="color: #c5d8ee; letter-spacing: 1px;">
+                         style="color:#c5d8ee; letter-spacing:1px;">
                         Hostel Administration
                     </div>
 
@@ -174,7 +303,7 @@
                         Room Administration
                     </div>
 
-                    <small style="color: #d9e5f2;">
+                    <small style="color:#d9e5f2;">
                         Boys' and Girls' Hostels
                     </small>
 
@@ -199,11 +328,9 @@
                         </label>
 
                         <select id="filterHostel" class="form-select">
-
                             <option value="">All Hostels</option>
                             <option value="BOYS">Boys Hostel</option>
                             <option value="GIRLS">Girls Hostel</option>
-
                         </select>
 
                     </div>
@@ -254,7 +381,6 @@
                         <form id="roomForm">
 
                             <div class="mb-3">
-
                                 <label for="hostelType" class="form-label">
                                     Hostel Type *
                                 </label>
@@ -262,18 +388,13 @@
                                 <select id="hostelType"
                                         class="form-select"
                                         required>
-
                                     <option value="">Select Hostel</option>
                                     <option value="BOYS">Boys Hostel</option>
                                     <option value="GIRLS">Girls Hostel</option>
-
                                 </select>
-
                             </div>
 
-
                             <div class="mb-3">
-
                                 <label for="block" class="form-label">
                                     Block *
                                 </label>
@@ -284,12 +405,9 @@
                                        placeholder="Example: A"
                                        maxlength="30"
                                        required>
-
                             </div>
 
-
                             <div class="mb-3">
-
                                 <label for="floor" class="form-label">
                                     Floor *
                                 </label>
@@ -297,7 +415,6 @@
                                 <select id="floor"
                                         class="form-select"
                                         required>
-
                                     <option value="">Select Floor</option>
                                     <option value="0">Ground Floor</option>
                                     <option value="1">First Floor</option>
@@ -305,14 +422,10 @@
                                     <option value="3">Third Floor</option>
                                     <option value="4">Fourth Floor</option>
                                     <option value="5">Fifth Floor</option>
-
                                 </select>
-
                             </div>
 
-
                             <div class="mb-3">
-
                                 <label for="roomNumber" class="form-label">
                                     Room Number *
                                 </label>
@@ -329,12 +442,9 @@
                                 <small class="text-muted">
                                     Format: A-101, B-201, etc.
                                 </small>
-
                             </div>
 
-
                             <div class="mb-4">
-
                                 <label for="capacity" class="form-label">
                                     Room Capacity *
                                 </label>
@@ -346,9 +456,7 @@
                                        max="20"
                                        placeholder="Example: 3"
                                        required>
-
                             </div>
-
 
                             <button type="submit"
                                     id="saveRoomButton"
@@ -378,7 +486,6 @@
                         <div class="d-flex justify-content-between align-items-center">
 
                             <div>
-
                                 <h5 class="fw-bold mb-1">
                                     <i class="bi bi-grid text-primary me-2"></i>
                                     Registered Rooms
@@ -387,7 +494,6 @@
                                 <small class="text-muted">
                                     Rooms currently registered in the system
                                 </small>
-
                             </div>
 
                             <span class="badge text-bg-primary"
@@ -406,7 +512,6 @@
                             <table class="table table-hover align-middle">
 
                                 <thead>
-
                                     <tr>
                                         <th>Room</th>
                                         <th>Hostel</th>
@@ -414,7 +519,6 @@
                                         <th>Floor</th>
                                         <th>Capacity</th>
                                     </tr>
-
                                 </thead>
 
                                 <tbody id="roomTableBody">
@@ -444,27 +548,24 @@
 
         </div>
 
+
+        <!-- FOOTER -->
+        <footer class="text-center py-3 mt-4 border-top">
+            <small class="text-muted">
+                © 2026 Hostel Management System. All rights reserved.
+            </small>
+        </footer>
+
     </main>
 
 
     <!-- TOAST CONTAINER -->
     <div class="toast-container position-fixed top-0 end-0 p-3"
          id="toastContainer"
-         style="z-index: 1100;">
+         style="z-index:1100;">
     </div>
 
 
-    <!-- FOOTER -->
-    <footer class="text-center py-3 mt-4 border-top">
-
-        <small class="text-muted">
-            © 2026 HostelPro Management System. All rights reserved.
-        </small>
-
-    </footer>
-
-
-    <!-- BOOTSTRAP JAVASCRIPT -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 
@@ -481,13 +582,30 @@
         const saveRoomButton = document.getElementById("saveRoomButton");
 
 
+        // MOBILE SIDEBAR
+        const hmsSidebar = document.getElementById("hmsSidebar");
+        const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+        document.getElementById("mobileMenuButton")
+            .addEventListener("click", function() {
+                hmsSidebar.classList.add("show");
+                sidebarOverlay.classList.add("show");
+            });
+
+        sidebarOverlay.addEventListener("click", function() {
+            hmsSidebar.classList.remove("show");
+            sidebarOverlay.classList.remove("show");
+        });
+
+
         function showMessage(message, type = "success") {
 
             const toastContainer = document.getElementById("toastContainer");
 
             const toastElement = document.createElement("div");
 
-            toastElement.className = `toast align-items-center text-bg-${type} border-0`;
+            toastElement.className =
+                `toast align-items-center text-bg-${type} border-0`;
 
             toastElement.setAttribute("role", "alert");
 
@@ -500,7 +618,8 @@
 
             const closeButton = document.createElement("button");
             closeButton.type = "button";
-            closeButton.className = "btn-close btn-close-white me-2 m-auto";
+            closeButton.className =
+                "btn-close btn-close-white me-2 m-auto";
             closeButton.setAttribute("data-bs-dismiss", "toast");
 
             row.appendChild(body);
@@ -545,7 +664,9 @@
                 const response = await fetch(url);
 
                 if (!response.ok) {
-                    throw new Error("Unable to load rooms. HTTP " + response.status);
+                    throw new Error(
+                        "Unable to load rooms. HTTP " + response.status
+                    );
                 }
 
                 const rooms = await response.json();
@@ -563,11 +684,9 @@
                 `;
 
                 roomCount.textContent = "0 Rooms";
-
                 roomMessage.textContent = error.message;
 
             }
-
         }
 
 
@@ -581,7 +700,7 @@
                     <tr>
                         <td colspan="5" class="text-center text-muted py-4">
                             <i class="bi bi-door-open fs-3 d-block mb-2"></i>
-                            No rooms found. Add your first room.
+                            No rooms found.
                         </td>
                     </tr>
                 `;
@@ -627,7 +746,6 @@
                 roomTableBody.appendChild(row);
 
             });
-
         }
 
 
@@ -652,7 +770,6 @@
                 capacity: Number(document.getElementById("capacity").value),
 
                 active: true
-
             };
 
 
@@ -680,7 +797,10 @@
                 roomData.capacity < 1 ||
                 roomData.capacity > 20) {
 
-                showMessage("Room capacity must be between 1 and 20.", "danger");
+                showMessage(
+                    "Room capacity must be between 1 and 20.",
+                    "danger"
+                );
                 return;
             }
 
@@ -713,9 +833,9 @@
                     const errorText = await response.text();
 
                     throw new Error(
-                        errorText || "Unable to add room. HTTP " + response.status
+                        errorText ||
+                        "Unable to add room. HTTP " + response.status
                     );
-
                 }
 
 
@@ -740,7 +860,6 @@
                     <i class="bi bi-plus-lg me-2"></i>
                     Add Room
                 `;
-
             }
 
         });
