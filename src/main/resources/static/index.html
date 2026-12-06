@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HMS | Dashboard</title>
+    <title>HMS | Hostel Management System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/style.css?v=1008" rel="stylesheet">
+    <link href="/css/style.css?v=1009" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -19,9 +19,7 @@
             --text: #243247;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -30,11 +28,100 @@
             font-family: Inter, Arial, sans-serif;
         }
 
-        .app-layout {
+        /* HOSTEL SELECTION SCREEN */
+
+        #hostelSelection {
             min-height: 100vh;
+            padding: 35px 18px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #edf2f8, #f8fafc);
         }
 
-        /* SIDEBAR */
+        .selection-container {
+            width: 100%;
+            max-width: 950px;
+            text-align: center;
+        }
+
+        .selection-logo {
+            width: 65px;
+            height: 65px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 15px;
+            border-radius: 17px;
+            background: var(--navy);
+            color: white;
+            font-size: 30px;
+        }
+
+        .selection-title {
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .selection-subtitle {
+            color: #718096;
+            margin-bottom: 35px;
+        }
+
+        .hostel-option {
+            background: white;
+            border: 1px solid #e5eaf1;
+            border-radius: 18px;
+            overflow: hidden;
+            height: 100%;
+            cursor: pointer;
+            transition: .25s;
+            box-shadow: 0 5px 20px rgba(20,43,74,.07);
+        }
+
+        .hostel-option:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(20,43,74,.14);
+        }
+
+        .hostel-option img {
+            width: 100%;
+            height: 270px;
+            object-fit: cover;
+        }
+
+        .hostel-option-content {
+            padding: 22px;
+        }
+
+        .hostel-option h3 {
+            color: var(--navy);
+            font-weight: 750;
+        }
+
+        .hostel-option p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .choose-btn {
+            background: var(--navy);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 22px;
+            font-weight: 600;
+        }
+
+        .choose-btn:hover {
+            background: var(--navy-light);
+            color: white;
+        }
+
+        /* DASHBOARD */
+
+        #appLayout { display: none; }
+
+        .app-layout { min-height: 100vh; }
 
         .sidebar {
             width: 245px;
@@ -69,15 +156,8 @@
             font-size: 23px;
         }
 
-        .brand-name {
-            font-size: 19px;
-            font-weight: 700;
-        }
-
-        .brand-subtitle {
-            color: #bdcde0;
-            font-size: 11px;
-        }
+        .brand-name { font-size: 19px; font-weight: 700; }
+        .brand-subtitle { color: #bdcde0; font-size: 11px; }
 
         .nav-heading {
             color: #9eb1c8;
@@ -107,13 +187,8 @@
             background: var(--navy-light);
         }
 
-        .side-link.active {
-            box-shadow: inset 3px 0 #65b7d9;
-        }
-
-        .side-link i {
-            font-size: 18px;
-        }
+        .side-link.active { box-shadow: inset 3px 0 #65b7d9; }
+        .side-link i { font-size: 18px; }
 
         .sidebar-bottom {
             margin-top: auto;
@@ -122,8 +197,6 @@
             color: #bdcde0;
             font-size: 12px;
         }
-
-        /* MAIN CONTENT */
 
         .main-area {
             margin-left: 245px;
@@ -138,15 +211,8 @@
             margin-bottom: 23px;
         }
 
-        .topbar h4 {
-            font-size: 21px;
-            font-weight: 700;
-            margin: 0;
-        }
-
-        .topbar small {
-            color: #7b8797;
-        }
+        .topbar h4 { font-size: 21px; font-weight: 700; margin: 0; }
+        .topbar small { color: #7b8797; }
 
         .admin-label {
             background: white;
@@ -156,8 +222,6 @@
             font-size: 13px;
             font-weight: 600;
         }
-
-        /* WELCOME BANNER WITH HOSTEL IMAGE */
 
         .dashboard-welcome {
             position: relative;
@@ -185,42 +249,14 @@
         .welcome-overlay {
             position: absolute;
             inset: 0;
-            background: linear-gradient(
-                90deg,
-                rgba(10,29,52,.88),
-                rgba(10,29,52,.40)
-            );
+            background: linear-gradient(90deg, rgba(10,29,52,.88), rgba(10,29,52,.40));
             z-index: 1;
         }
 
-        .welcome-content {
-            max-width: 650px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .welcome-label {
-            color: #d0e2f3;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .dashboard-welcome h1 {
-            font-size: clamp(25px, 3vw, 36px);
-            font-weight: 750;
-            margin: 12px 0;
-        }
-
-        .dashboard-welcome p {
-            color: #e0e9f3;
-            max-width: 570px;
-            margin: 0;
-            line-height: 1.7;
-        }
-
-        /* SECTION HEADINGS */
+        .welcome-content { max-width: 650px; position: relative; z-index: 2; }
+        .welcome-label { color: #d0e2f3; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+        .dashboard-welcome h1 { font-size: clamp(25px, 3vw, 36px); font-weight: 750; margin: 12px 0; }
+        .dashboard-welcome p { color: #e0e9f3; max-width: 570px; margin: 0; line-height: 1.7; }
 
         .section-heading {
             display: flex;
@@ -229,20 +265,10 @@
             margin: 27px 0 15px;
         }
 
-        .section-heading h5 {
-            font-weight: 700;
-            margin: 0;
-            font-size: 17px;
-        }
+        .section-heading h5 { font-weight: 700; margin: 0; font-size: 17px; }
+        .section-heading small { color: #7b8797; }
 
-        .section-heading small {
-            color: #7b8797;
-        }
-
-        /* DASHBOARD CARDS */
-
-        .dashboard-card,
-        .section-card {
+        .dashboard-card, .section-card {
             background: white;
             border: 0;
             border-radius: 13px;
@@ -250,31 +276,11 @@
             height: 100%;
         }
 
-        .dashboard-card {
-            transition: transform .2s, box-shadow .2s;
-        }
-
-        .dashboard-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 7px 20px rgba(25,42,70,.1);
-        }
-
-        .dashboard-card .card-body {
-            padding: 23px;
-        }
-
-        .stat-label {
-            color: #718096;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        .stat-value {
-            font-size: 28px;
-            font-weight: 750;
-            margin: 7px 0;
-            color: var(--text);
-        }
+        .dashboard-card { transition: transform .2s, box-shadow .2s; }
+        .dashboard-card:hover { transform: translateY(-3px); box-shadow: 0 7px 20px rgba(25,42,70,.1); }
+        .dashboard-card .card-body { padding: 23px; }
+        .stat-label { color: #718096; font-size: 13px; font-weight: 600; }
+        .stat-value { font-size: 28px; font-weight: 750; margin: 7px 0; color: var(--text); }
 
         .stat-icon {
             width: 49px;
@@ -285,8 +291,6 @@
             font-size: 22px;
         }
 
-        /* CHART AND RECENT ADMISSIONS */
-
         .section-card .card-header {
             background: white;
             border: 0;
@@ -294,18 +298,9 @@
             border-radius: 13px 13px 0 0;
         }
 
-        .section-card .card-body {
-            padding: 18px 23px 23px;
-        }
-
-        .section-card h5 {
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        #activityFeed {
-            min-height: 220px;
-        }
+        .section-card .card-body { padding: 18px 23px 23px; }
+        .section-card h5 { font-size: 16px; font-weight: 700; }
+        #activityFeed { min-height: 220px; }
 
         footer {
             color: #8993a1;
@@ -314,21 +309,9 @@
             padding: 22px 0 5px;
         }
 
-        .mobile-topbar {
-            display: none;
-        }
-
-        /* RESPONSIVE DESIGN */
-
         @media (max-width: 991px) {
-            .sidebar {
-                width: 215px;
-            }
-
-            .main-area {
-                margin-left: 215px;
-                padding: 22px;
-            }
+            .sidebar { width: 215px; }
+            .main-area { margin-left: 215px; padding: 22px; }
         }
 
         @media (max-width: 767px) {
@@ -339,14 +322,8 @@
                 padding: 12px;
             }
 
-            .brand {
-                padding: 5px 8px 12px;
-            }
-
-            .nav-heading,
-            .sidebar-bottom {
-                display: none;
-            }
+            .brand { padding: 5px 8px 12px; }
+            .nav-heading, .sidebar-bottom { display: none; }
 
             .sidebar nav {
                 display: flex;
@@ -355,329 +332,305 @@
                 margin-top: 10px;
             }
 
-            .side-link {
-                padding: 9px 10px;
-                font-size: 12px;
-            }
-
-            .side-link i {
-                font-size: 15px;
-            }
-
-            .main-area {
-                margin-left: 0;
-                padding: 17px;
-            }
-
-            .dashboard-welcome {
-                padding: 25px 21px;
-                min-height: 220px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-                gap: 10px;
-            }
-
-            .admin-label {
-                font-size: 11px;
-                padding: 7px 10px;
-            }
+            .side-link { padding: 9px 10px; font-size: 12px; }
+            .side-link i { font-size: 15px; }
+            .main-area { margin-left: 0; padding: 17px; }
+            .dashboard-welcome { padding: 25px 21px; min-height: 220px; }
+            .topbar { align-items: flex-start; gap: 10px; }
+            .admin-label { font-size: 11px; padding: 7px 10px; }
+            .hostel-option img { height: 210px; }
         }
     </style>
 </head>
 
 <body>
 
-<div class="app-layout">
+<!-- FIRST SCREEN: SELECT HOSTEL -->
 
-    <!-- SIDEBAR -->
+<section id="hostelSelection">
+    <div class="selection-container">
+
+        <div class="selection-logo">
+            <i class="bi bi-building"></i>
+        </div>
+
+        <h1 class="selection-title">HMS</h1>
+        <h4 class="fw-bold">Hostel Management System</h4>
+
+        <p class="selection-subtitle">
+            Select a hostel to continue
+        </p>
+
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-md-6">
+                <div class="hostel-option"
+                     onclick="selectHostel('BOYS')">
+
+                    <img src="/images/boys-hostel.jpg"
+                         alt="Boys Hostel">
+
+                    <div class="hostel-option-content">
+                        <h3>Boys Hostel</h3>
+                        <p>Manage boys hostel students, rooms and reports.</p>
+
+                        <button class="choose-btn">
+                            Enter Boys Hostel
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="hostel-option"
+                     onclick="selectHostel('GIRLS')">
+
+                    <img src="/images/girls-hostel.jpg"
+                         alt="Girls Hostel">
+
+                    <div class="hostel-option-content">
+                        <h3>Girls Hostel</h3>
+                        <p>Manage girls hostel students, rooms and reports.</p>
+
+                        <button class="choose-btn">
+                            Enter Girls Hostel
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- EXISTING DASHBOARD -->
+
+<div class="app-layout" id="appLayout">
 
     <aside class="sidebar">
 
         <a href="/index.html" class="brand">
-
             <span class="brand-icon">
                 <i class="bi bi-building"></i>
             </span>
 
             <span>
                 <span class="brand-name d-block">HMS</span>
-                <span class="brand-subtitle">Hostel Management System</span>
+                <span class="brand-subtitle" id="sidebarHostelName">
+                    Hostel Management System
+                </span>
             </span>
-
         </a>
 
         <div class="nav-heading">Main Menu</div>
 
         <nav>
-
             <a href="/index.html" class="side-link active">
-                <i class="bi bi-grid-1x2-fill"></i>
-                Dashboard
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
             </a>
 
             <a href="/add.html" class="side-link">
-                <i class="bi bi-person-plus"></i>
-                Add Student
+                <i class="bi bi-person-plus"></i> Add Student
             </a>
 
             <a href="/manage.html" class="side-link">
-                <i class="bi bi-people"></i>
-                Manage Students
+                <i class="bi bi-people"></i> Manage Students
             </a>
 
             <a href="/rooms.html" class="side-link">
-                <i class="bi bi-door-closed"></i>
-                Room Management
+                <i class="bi bi-door-closed"></i> Room Management
             </a>
 
             <a href="/reports.html" class="side-link">
-                <i class="bi bi-file-earmark-bar-graph"></i>
-                Reports
+                <i class="bi bi-file-earmark-bar-graph"></i> Reports
             </a>
-
         </nav>
 
         <div class="sidebar-bottom">
-            <i class="bi bi-shield-check me-2"></i>
-            Administrator Panel
+            <div class="mb-3">
+                <i class="bi bi-shield-check me-2"></i>
+                Administrator Panel
+            </div>
+
+            <button type="button"
+                    class="btn btn-outline-light btn-sm w-100"
+                    onclick="switchHostel()">
+                <i class="bi bi-arrow-left-right me-1"></i>
+                Switch Hostel
+            </button>
         </div>
 
     </aside>
 
-    <!-- MAIN CONTENT -->
-
     <main class="main-area" id="content">
 
         <header class="topbar">
-
             <div>
-                <h4>Dashboard</h4>
-                <small>Overview of hostel operations</small>
+                <h4 id="dashboardHeading">Dashboard</h4>
+                <small id="dashboardSubheading">
+                    Overview of hostel operations
+                </small>
             </div>
 
             <div class="admin-label">
                 <i class="bi bi-person-circle me-2 text-primary"></i>
                 Administrator
             </div>
-
         </header>
-
-        <!-- HOSTEL IMAGE BANNER -->
 
         <section class="dashboard-welcome mb-4">
 
-            <img
-                src="/images/hostel-building.png"
-                alt="Hostel Building"
-                class="welcome-image">
+            <img id="dashboardHostelImage"
+                 src="/images/boys-hostel.jpg"
+                 alt="Hostel Building"
+                 class="welcome-image">
 
             <div class="welcome-overlay"></div>
 
             <div class="welcome-content">
+                <div class="welcome-label">Hostel Administration</div>
 
-                <div class="welcome-label">
-                    Hostel Administration
-                </div>
-
-                <h1>Welcome to the Dashboard</h1>
+                <h1 id="welcomeHeading">Welcome to the Dashboard</h1>
 
                 <p>
                     Manage student admissions, room allocation, fee collections
                     and hostel records through one centralized management system.
                 </p>
-
             </div>
-
         </section>
 
-        <!-- STATISTICS -->
-
         <div class="section-heading">
-
             <div>
                 <h5>Key Statistics</h5>
                 <small>Current hostel management summary</small>
             </div>
-
         </div>
 
         <div class="row g-3 mb-4">
 
             <div class="col-md-4">
-
                 <div class="card dashboard-card">
-
                     <div class="card-body">
-
                         <div class="d-flex justify-content-between align-items-center">
-
                             <div>
                                 <div class="stat-label">Total Students</div>
                                 <h2 class="stat-value" id="statStudents">0</h2>
                                 <small class="text-muted">Registered students</small>
                             </div>
-
                             <div class="stat-icon bg-primary-subtle text-primary">
                                 <i class="bi bi-people"></i>
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
 
             <div class="col-md-4">
-
                 <div class="card dashboard-card">
-
                     <div class="card-body">
-
                         <div class="d-flex justify-content-between align-items-center">
-
                             <div>
                                 <div class="stat-label">Fees Collected</div>
                                 <h2 class="stat-value text-success" id="statCollected">₹0</h2>
                                 <small class="text-muted">Total payments received</small>
                             </div>
-
                             <div class="stat-icon bg-success-subtle text-success">
                                 <i class="bi bi-cash-stack"></i>
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
 
             <div class="col-md-4">
-
                 <div class="card dashboard-card">
-
                     <div class="card-body">
-
                         <div class="d-flex justify-content-between align-items-center">
-
                             <div>
                                 <div class="stat-label">Pending Dues</div>
                                 <h2 class="stat-value text-danger" id="statPending">₹0</h2>
                                 <small class="text-muted">Fees yet to be collected</small>
                             </div>
-
                             <div class="stat-icon bg-danger-subtle text-danger">
                                 <i class="bi bi-wallet2"></i>
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
 
         </div>
 
-        <!-- REVENUE CHART AND RECENT ADMISSIONS -->
-
         <div class="row g-3 mb-4">
 
             <div class="col-lg-6">
-
                 <div class="card section-card">
-
                     <div class="card-header">
-
                         <h5>
                             <i class="bi bi-pie-chart text-primary me-2"></i>
                             Revenue Breakdown
                         </h5>
-
                         <small class="text-muted">
                             Collected fees compared with pending fees
                         </small>
-
                     </div>
 
                     <div class="card-body">
-
                         <div style="height:280px; position:relative;">
                             <canvas id="revenueChart"></canvas>
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
 
             <div class="col-lg-6">
-
                 <div class="card section-card">
-
                     <div class="card-header">
-
                         <div class="d-flex justify-content-between align-items-center">
-
                             <div>
                                 <h5>
                                     <i class="bi bi-clock-history text-primary me-2"></i>
                                     Recent Admissions
                                 </h5>
-
                                 <small class="text-muted">
                                     Latest registered students
                                 </small>
                             </div>
 
-                            <a href="/manage.html" class="btn btn-sm btn-outline-primary">
+                            <a href="/manage.html"
+                               class="btn btn-sm btn-outline-primary">
                                 View All
                                 <i class="bi bi-arrow-right ms-1"></i>
                             </a>
-
                         </div>
-
                     </div>
 
                     <div class="card-body">
-
                         <div id="activityFeed">
                             <p class="text-muted">Loading recent admissions...</p>
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
 
         </div>
-
-        <!-- EXISTING DYNAMIC ROOM OCCUPANCY AND QUICK ACTIONS ARE INSERTED BY APP.JS -->
 
         <footer>
             © 2026 Hostel Management System. All rights reserved.
         </footer>
 
     </main>
-
 </div>
 
-<div
-    id="toastContainer"
-    class="toast-container position-fixed top-0 end-0 p-3"
-    style="z-index:1100;">
+<div id="toastContainer"
+     class="toast-container position-fixed top-0 end-0 p-3"
+     style="z-index:1100;">
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/app.js?v=1008"></script>
+<script src="/js/app.js?v=1009"></script>
 
 </body>
 </html>

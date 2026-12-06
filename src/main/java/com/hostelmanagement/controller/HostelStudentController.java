@@ -29,7 +29,6 @@ public class HostelStudentController {
         this.service = service;
     }
 
-    // ADD STUDENT
     @PostMapping
     public ResponseEntity<HostelStudentDTO> add(
             @Valid @RequestBody HostelStudentDTO dto) {
@@ -38,7 +37,6 @@ public class HostelStudentController {
                 .body(service.addStudent(dto));
     }
 
-    // GET ALL STUDENTS
     @GetMapping
     public Page<HostelStudentDTO> list(
             @RequestParam(defaultValue = "0") int page,
@@ -47,15 +45,11 @@ public class HostelStudentController {
         return service.getAllStudents(page, size);
     }
 
-    // GET STUDENT BY ID
     @GetMapping("/{id}")
-    public HostelStudentDTO getById(
-            @PathVariable Integer id) {
-
+    public HostelStudentDTO getById(@PathVariable Integer id) {
         return service.getStudentById(id);
     }
 
-    // UPDATE STUDENT
     @PutMapping("/{id}")
     public HostelStudentDTO update(
             @PathVariable Integer id,
@@ -64,11 +58,8 @@ public class HostelStudentController {
         return service.updateStudent(id, dto);
     }
 
-    // DELETE STUDENT
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(
-            @PathVariable Integer id) {
-
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
         service.deleteStudent(id);
         return ResponseEntity.noContent().build();
     }
@@ -76,24 +67,30 @@ public class HostelStudentController {
     // GET ALL ROOM OCCUPANCY
     @GetMapping("/rooms/occupancy")
     public List<RoomOccupancyDTO> roomOccupancy() {
-
         return service.getRoomOccupancy();
     }
 
-    // GET PARTICULAR ROOM OCCUPANCY
+    // GET ONE ROOM OCCUPANCY
+    // Example: /rooms/A-101/occupancy?hostelType=BOYS
     @GetMapping("/rooms/{roomNo}/occupancy")
     public RoomOccupancyDTO roomOccupancy(
             @PathVariable String roomNo,
+            @RequestParam(required = false) String hostelType,
             @RequestParam(required = false) Integer excludeStudentId) {
 
-        return service.getRoomOccupancy(roomNo, excludeStudentId);
+        if (hostelType == null || hostelType.isBlank()) {
+            return service.getRoomOccupancy(
+                    roomNo, excludeStudentId);
+        }
+
+        return service.getRoomOccupancy(
+                hostelType, roomNo, excludeStudentId);
     }
 
     // PENDING FEES REPORT
     @GetMapping("/reports/pending-fees")
     public List<HostelStudentDTO> reportPendingFees(
             @RequestParam BigDecimal amount) {
-
         return service.getPendingFeesStudents(amount);
     }
 
@@ -101,7 +98,6 @@ public class HostelStudentController {
     @GetMapping("/reports/room")
     public List<HostelStudentDTO> reportByRoom(
             @RequestParam String roomNo) {
-
         return service.getStudentsByRoom(roomNo);
     }
 

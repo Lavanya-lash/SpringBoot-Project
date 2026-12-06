@@ -3,36 +3,50 @@ package com.hostelmanagement.dto;
 
 public class RoomOccupancyDTO {
 
+    private String hostelType;
     private String roomNumber;
-
     private long occupiedMembers;
-
     private long availableBeds;
-
     private long capacity;
-
     private String status;
-
-    // Maximum students allowed in one room
-    private static final long ROOM_CAPACITY = 3;
 
     public RoomOccupancyDTO() {
     }
 
-    public RoomOccupancyDTO(String roomNumber, long occupiedMembers,
-            long availableBeds, long capacity, String status) {
+    // Constructor with hostel type
+    public RoomOccupancyDTO(
+            String hostelType,
+            String roomNumber,
+            long occupiedMembers,
+            long capacity) {
 
+        this.hostelType = hostelType;
         this.roomNumber = roomNumber;
+        this.capacity = Math.max(0, capacity);
 
-        this.capacity = ROOM_CAPACITY;
+        this.occupiedMembers = Math.max(
+                0, Math.min(occupiedMembers, this.capacity));
 
-        this.occupiedMembers = Math.max(0, Math.min(occupiedMembers, ROOM_CAPACITY));
+        updateOccupancy();
+    }
 
-        this.availableBeds = ROOM_CAPACITY - this.occupiedMembers;
+    // Retain the old constructor for compatibility
+    public RoomOccupancyDTO(
+            String roomNumber,
+            long occupiedMembers,
+            long availableBeds,
+            long capacity,
+            String status) {
 
-        this.status = this.occupiedMembers >= ROOM_CAPACITY
-                ? "FULL"
-                : "AVAILABLE";
+        this(null, roomNumber, occupiedMembers, capacity);
+    }
+
+    public String getHostelType() {
+        return hostelType;
+    }
+
+    public void setHostelType(String hostelType) {
+        this.hostelType = hostelType;
     }
 
     public String getRoomNumber() {
@@ -48,9 +62,8 @@ public class RoomOccupancyDTO {
     }
 
     public void setOccupiedMembers(long occupiedMembers) {
-        this.occupiedMembers = Math.max(0,
-                Math.min(occupiedMembers, ROOM_CAPACITY));
-
+        this.occupiedMembers = Math.max(
+                0, Math.min(occupiedMembers, capacity));
         updateOccupancy();
     }
 
@@ -59,8 +72,7 @@ public class RoomOccupancyDTO {
     }
 
     public void setAvailableBeds(long availableBeds) {
-        this.availableBeds = Math.max(0,
-                Math.min(availableBeds, ROOM_CAPACITY));
+        updateOccupancy();
     }
 
     public long getCapacity() {
@@ -68,7 +80,10 @@ public class RoomOccupancyDTO {
     }
 
     public void setCapacity(long capacity) {
-        this.capacity = ROOM_CAPACITY;
+        this.capacity = Math.max(0, capacity);
+        this.occupiedMembers = Math.min(
+                occupiedMembers, this.capacity);
+        updateOccupancy();
     }
 
     public String getStatus() {
@@ -80,10 +95,16 @@ public class RoomOccupancyDTO {
     }
 
     private void updateOccupancy() {
-        this.capacity = ROOM_CAPACITY;
-        this.availableBeds = ROOM_CAPACITY - this.occupiedMembers;
-        this.status = this.occupiedMembers >= ROOM_CAPACITY
-                ? "FULL"
-                : "AVAILABLE";
+
+        this.availableBeds = Math.max(
+                0, capacity - occupiedMembers);
+
+        if (occupiedMembers == 0) {
+            this.status = "VACANT";
+        } else if (availableBeds == 0) {
+            this.status = "FULL";
+        } else {
+            this.status = "AVAILABLE";
+        }
     }
 }

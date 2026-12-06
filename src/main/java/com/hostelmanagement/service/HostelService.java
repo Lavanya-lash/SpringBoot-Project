@@ -28,8 +28,16 @@ public interface HostelService {
 
     List<RoomOccupancyDTO> getRoomOccupancy();
 
+    // Room occupancy using hostel type and room number
     RoomOccupancyDTO getRoomOccupancy(
-            String roomNo, Integer excludeStudentId);
+            String hostelType,
+            String roomNo,
+            Integer excludeStudentId);
+
+    // Retained for compatibility with existing controller calls
+    RoomOccupancyDTO getRoomOccupancy(
+            String roomNo,
+            Integer excludeStudentId);
 
     List<HostelStudentDTO> getStudentsByAdmissionRange(
             LocalDate start, LocalDate end);
