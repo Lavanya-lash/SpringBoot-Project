@@ -4,277 +4,210 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>HMS | Manage Students</title>
+    <title>Hostel Management System</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css?v=1008">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/style.css?v=1007" rel="stylesheet">
 
     <style>
         body {
-            margin: 0;
-            background: #f4f6fa;
-            color: #243247;
-            font-family: Inter, Arial, sans-serif;
+            background: #f5f7fb;
+            font-family: 'Inter', Arial, sans-serif;
+            color: #172b4d;
         }
 
-        /* SIDEBAR */
+        .main-content {
+            margin-left: 250px;
+            padding: 28px;
+            min-height: 100vh;
+        }
 
         .sidebar {
-            width: 245px;
+            width: 250px;
             min-height: 100vh;
             position: fixed;
             top: 0;
             left: 0;
-            z-index: 1000;
             background: #142b4a;
-            color: white;
             padding: 25px 16px;
-            display: flex;
-            flex-direction: column;
+            color: white;
+            z-index: 1000;
         }
 
-        .brand {
+        .sidebar-brand {
+            font-size: 20px;
+            font-weight: 700;
+            padding: 5px 12px 30px;
+            color: white;
+        }
+
+        .sidebar a {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 4px 10px 30px;
-            color: white;
-            text-decoration: none;
-            border-bottom: 1px solid rgba(255,255,255,.13);
-        }
-
-        .brand-icon {
-            width: 43px;
-            height: 43px;
-            display: grid;
-            place-items: center;
-            background: rgba(255,255,255,.13);
-            border-radius: 12px;
-            font-size: 23px;
-        }
-
-        .brand-name {
-            font-size: 19px;
-            font-weight: 700;
-        }
-
-        .brand-subtitle {
-            color: #bdcde0;
-            font-size: 11px;
-        }
-
-        .nav-heading {
-            color: #9eb1c8;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.2px;
-            margin: 28px 12px 12px;
-            text-transform: uppercase;
-        }
-
-        .side-link {
-            display: flex;
-            align-items: center;
-            gap: 13px;
             padding: 12px 14px;
-            margin: 3px 0;
-            color: #d4deea;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            color: #d4deeb;
             text-decoration: none;
-            border-radius: 9px;
             font-size: 14px;
-            transition: .2s;
         }
 
-        .side-link:hover,
-        .side-link.active {
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #24486e;
             color: white;
-            background: #203f65;
-        }
-
-        .side-link.active {
-            box-shadow: inset 3px 0 #65b7d9;
-        }
-
-        .side-link i {
-            font-size: 18px;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-            border-top: 1px solid rgba(255,255,255,.13);
-            padding: 18px 10px 0;
-            color: #bdcde0;
-            font-size: 12px;
-        }
-
-        /* MAIN CONTENT */
-
-        .main-area {
-            margin-left: 245px;
-            min-height: 100vh;
-            padding: 25px 30px;
         }
 
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 27px;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
         }
 
-        .topbar h4 {
-            font-size: 21px;
+        .page-title {
+            font-size: 25px;
             font-weight: 700;
             margin: 0;
         }
 
-        .topbar small {
-            color: #7b8797;
+        .hostel-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .admin-label {
+        .hostel-switch select {
+            min-width: 155px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            padding: 9px 12px;
             background: white;
-            border: 1px solid #e8edf3;
-            border-radius: 30px;
-            padding: 9px 15px;
-            font-size: 13px;
-            font-weight: 600;
+            color: #172b4d;
         }
 
-        /* STUDENT RECORDS */
-
-        .records-card {
+        .content-card {
             background: white;
-            border: 0;
-            border-radius: 13px;
-            box-shadow: 0 3px 14px rgba(25,42,70,.055);
-        }
-
-        .records-card .card-header {
-            background: white;
-            border-bottom: 1px solid #edf0f4;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
             padding: 22px;
-            border-radius: 13px 13px 0 0;
-        }
-
-        .records-card .card-body {
-            background: white;
+            box-shadow: 0 3px 12px rgba(20, 43, 74, 0.04);
         }
 
         .search-box {
+            max-width: 330px;
             position: relative;
-            min-width: 240px;
+        }
+
+        .search-box input {
+            padding: 10px 14px 10px 38px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
         }
 
         .search-box i {
             position: absolute;
-            left: 11px;
-            top: 10px;
-            color: #8491a2;
-        }
-
-        .search-box input {
-            padding-left: 34px;
-            min-height: 36px;
+            left: 13px;
+            top: 12px;
+            color: #8391a5;
         }
 
         .table {
-            font-size: 13px;
+            vertical-align: middle;
+            margin-bottom: 0;
         }
 
-        .table th {
-            color: #43536a;
-            font-weight: 650;
-            white-space: nowrap;
+        .table thead th {
+            background: #f5f7fb;
+            color: #52647c;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
             padding: 14px 12px;
+            white-space: nowrap;
         }
 
-        .table td {
-            padding: 13px 12px;
+        .table tbody td {
+            padding: 14px 12px;
+            font-size: 14px;
         }
 
-        .table-responsive {
-            border-radius: 0 0 13px 13px;
+        .btn-edit {
+            background: #e8f2ff;
+            color: #2463a6;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+        }
+
+        .btn-delete {
+            background: #fff0f0;
+            color: #d33b3b;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+        }
+
+        .btn-edit:hover {
+            background: #d6e8ff;
+        }
+
+        .btn-delete:hover {
+            background: #ffe0e0;
         }
 
         .btn-primary {
-            background: #142b4a;
-            border-color: #142b4a;
+            background: #0d9488;
+            border-color: #0d9488;
         }
 
         .btn-primary:hover {
-            background: #203f65;
-            border-color: #203f65;
+            background: #087c73;
+            border-color: #087c73;
         }
 
-        .information-note {
-            border-radius: 10px;
-            background: white;
+        .empty-state {
+            text-align: center;
+            padding: 35px;
+            color: #8391a5;
         }
 
-        @media (max-width: 991px) {
+        @media (max-width: 768px) {
             .sidebar {
-                width: 215px;
+                width: 70px;
+                padding: 20px 8px;
             }
 
-            .main-area {
-                margin-left: 215px;
-                padding: 22px;
-            }
-        }
-
-        @media (max-width: 767px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                min-height: auto;
-                padding: 12px;
+            .sidebar-brand {
+                font-size: 0;
+                padding: 8px;
             }
 
-            .brand {
-                padding: 5px 8px 12px;
+            .sidebar a {
+                justify-content: center;
+                font-size: 0;
+                padding: 13px 5px;
             }
 
-            .nav-heading,
-            .sidebar-bottom {
-                display: none;
+            .sidebar a i {
+                font-size: 18px;
             }
 
-            .sidebar nav {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 4px;
-                margin-top: 10px;
+            .main-content {
+                margin-left: 70px;
+                padding: 18px 12px;
             }
 
-            .side-link {
-                padding: 9px 10px;
-                font-size: 12px;
+            .content-card {
+                padding: 14px;
             }
 
-            .side-link i {
-                font-size: 15px;
-            }
-
-            .main-area {
-                margin-left: 0;
-                padding: 17px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-                gap: 10px;
-            }
-
-            .admin-label {
-                font-size: 11px;
-                padding: 7px 10px;
-            }
-
-            .search-box {
-                min-width: 100%;
+            .page-title {
+                font-size: 21px;
             }
         }
     </style>
@@ -282,344 +215,210 @@
 
 <body>
 
-<!-- SIDEBAR -->
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-buildings"></i>
+            HMS
+        </div>
 
-<aside class="sidebar">
-
-    <a href="/index.html" class="brand">
-
-        <span class="brand-icon">
-            <i class="bi bi-building"></i>
-        </span>
-
-        <span>
-            <span class="brand-name d-block">HMS</span>
-            <span class="brand-subtitle">Hostel Management System</span>
-        </span>
-
-    </a>
-
-    <div class="nav-heading">Main Menu</div>
-
-    <nav>
-
-        <a href="/index.html" class="side-link">
-            <i class="bi bi-grid-1x2-fill"></i>
+        <a href="/index.html">
+            <i class="bi bi-grid"></i>
             Dashboard
         </a>
 
-        <a href="/add.html" class="side-link">
+        <a href="/add.html">
             <i class="bi bi-person-plus"></i>
             Add Student
         </a>
 
-        <a href="/manage.html" class="side-link active">
+        <a href="/manage.html" class="active">
             <i class="bi bi-people"></i>
             Manage Students
         </a>
 
-        <a href="/rooms.html" class="side-link">
-            <i class="bi bi-door-closed"></i>
+        <a href="/rooms.html">
+            <i class="bi bi-door-open"></i>
             Room Management
         </a>
 
-        <a href="/reports.html" class="side-link">
+        <a href="/reports.html">
             <i class="bi bi-file-earmark-bar-graph"></i>
             Reports
         </a>
+    </aside>
 
-    </nav>
+    <!-- Main Content -->
+    <main class="main-content">
 
-    <div class="sidebar-bottom">
-        <i class="bi bi-shield-check me-2"></i>
-        Administrator Panel
-    </div>
+        <!-- Top Navigation -->
+        <div class="topbar">
+            <div>
+                <h1 class="page-title">Manage Students</h1>
+            </div>
 
-</aside>
+            <div class="hostel-switch">
+                <label for="hostelSwitcher" class="fw-semibold">
+                    Hostel
+                </label>
 
-<!-- MAIN CONTENT -->
-
-<main class="main-area" id="content">
-
-    <!-- PAGE HEADING -->
-
-    <header class="topbar">
-
-        <div>
-            <h4>Manage Students</h4>
-            <small>View, update and manage hostel student records</small>
+                <select id="hostelSwitcher">
+                    <option value="BOYS">Boys Hostel</option>
+                    <option value="GIRLS">Girls Hostel</option>
+                </select>
+            </div>
         </div>
 
-        <div class="admin-label">
-            <i class="bi bi-person-circle me-2 text-primary"></i>
-            Administrator
-        </div>
+        <!-- Student Table -->
+        <section class="content-card">
 
-    </header>
-
-    <!-- STUDENT RECORDS CARD -->
-
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
-        <div>
-            <h5 class="fw-bold mb-1">Student Records</h5>
-            <p class="text-muted mb-0 small">
-                Search and manage registered students.
-            </p>
-        </div>
-
-        <a href="/add.html" class="btn btn-primary px-3">
-            <i class="bi bi-person-plus me-1"></i>
-            Add New Student
-        </a>
-
-    </div>
-
-    <div class="card records-card">
-
-        <!-- CARD HEADER -->
-
-        <div class="card-header">
-
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
                 <div>
-                    <h5 class="fw-bold mb-1">All Students</h5>
-                    <small class="text-muted">
-                        Registered hostel student information
-                    </small>
+                    <h5 class="fw-bold mb-1">Student Records</h5>
+                    <small class="text-muted">View and manage hostel students</small>
                 </div>
 
-                <div class="d-flex gap-2 flex-wrap">
-
-                    <!-- SEARCH -->
+                <div class="d-flex align-items-center gap-2 flex-wrap">
 
                     <div class="search-box">
-
                         <i class="bi bi-search"></i>
-
                         <input
                             type="text"
                             id="searchInput"
-                            class="form-control form-control-sm"
-                            placeholder="Search name, ID or room..."
+                            class="form-control"
+                            placeholder="Search students..."
                             oninput="filterTable()">
-
                     </div>
 
-                    <!-- EXPORT CSV -->
-
-                    <button
-                        type="button"
-                        class="btn btn-outline-secondary btn-sm px-3"
-                        onclick="exportToCSV()">
-
-                        <i class="bi bi-download me-1"></i>
-                        Export CSV
-
-                    </button>
-
-                    <!-- DELETE SELECTED -->
-
-                    <button
-                        type="button"
-                        class="btn btn-danger btn-sm px-3"
-                        onclick="deleteSelected()">
-
-                        <i class="bi bi-trash me-1"></i>
-                        Delete Selected
-
-                    </button>
+                    <a href="/add.html" class="btn btn-primary">
+                        <i class="bi bi-plus-lg"></i>
+                        Add Student
+                    </a>
 
                 </div>
+            </div>
+
+            <!-- Bulk Actions -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                <div class="text-muted small">
+                    <span id="selectedCount">0</span> students selected
+                </div>
+
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    onclick="deleteSelected()">
+                    <i class="bi bi-trash"></i>
+                    Delete Selected
+                </button>
 
             </div>
 
-        </div>
-
-        <!-- SELECTION INFORMATION -->
-
-        <div class="card-body border-bottom py-2">
-
-            <div class="d-flex justify-content-between align-items-center">
-
-                <small class="text-muted">
-
-                    <i class="bi bi-info-circle me-1"></i>
-                    Select records to perform bulk actions.
-
-                </small>
-
-                <small class="fw-semibold text-primary">
-
-                    Selected:
-                    <span id="selectedCount">0</span>
-
-                </small>
-
-            </div>
-
-        </div>
-
-        <!-- STUDENT TABLE -->
-
-        <div class="card-body p-0">
-
+            <!-- Table -->
             <div class="table-responsive">
 
-                <table
-                    class="table table-hover align-middle mb-0"
-                    id="studentTableMain">
+                <table class="table table-hover">
 
-                    <thead class="table-light">
-
+                    <thead>
                         <tr>
-
-                            <th class="text-center" style="width:45px;">
-
+                            <th>
                                 <input
                                     type="checkbox"
-                                    id="selectAll"
                                     class="form-check-input"
-                                    onclick="toggleAll(this)"
-                                    aria-label="Select all students">
-
+                                    id="selectAll"
+                                    onchange="toggleAll(this.checked)">
                             </th>
-
-                            <th style="width:65px;">ID</th>
-
+                            <th>Student ID</th>
                             <th>Student Name</th>
-
-                            <th>Room</th>
-
+                            <th>Room Number</th>
                             <th>Admission Date</th>
-
                             <th>Total Fees</th>
-
+                            <th>Paid Fees</th>
                             <th>Pending Fees</th>
-
-                            <th style="width:120px;">Actions</th>
-
+                            <th>Actions</th>
                         </tr>
-
                     </thead>
 
                     <tbody id="studentTable">
-
                         <tr>
-
-                            <td colspan="8" class="text-center py-4">
-
-                                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
-
-                                Loading student records...
-
+                            <td colspan="9" class="empty-state">
+                                <div class="spinner-border spinner-border-sm text-secondary"></div>
+                                <div class="mt-2">Loading student records...</div>
                             </td>
-
                         </tr>
-
                     </tbody>
 
                 </table>
 
             </div>
 
+        </section>
+
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    Are you sure you want to delete the selected student record(s)?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteButton">
+                        Delete
+                    </button>
+                </div>
+
+            </div>
         </div>
-
     </div>
 
-    <!-- INFORMATION -->
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
 
-    <div class="alert alert-light border information-note mt-3">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js?v=1007"></script>
 
-        <i class="bi bi-shield-check text-success me-2"></i>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
 
-        <small class="text-muted">
+            const hostelSwitcher = document.getElementById('hostelSwitcher');
 
-            Student records are managed through the Hostel Management System.
-            Please verify student details before performing any record changes.
+            const params = new URLSearchParams(window.location.search);
+            const hostelFromUrl = params.get('hostelType');
+            const savedHostel = localStorage.getItem('selectedHostel');
 
-        </small>
+            const currentHostel =
+                hostelFromUrl || savedHostel || 'BOYS';
 
-    </div>
+            hostelSwitcher.value = currentHostel.toUpperCase();
 
-    <footer class="text-center text-muted small mt-4">
-        © 2026 Hostel Management System. All rights reserved.
-    </footer>
+            hostelSwitcher.addEventListener('change', function () {
 
-</main>
+                const selectedHostel = this.value;
 
-<!-- CONFIRMATION MODAL -->
+                localStorage.setItem('selectedHostel', selectedHostel);
 
-<div class="modal fade"
-     id="confirmModal"
-     tabindex="-1"
-     aria-labelledby="confirmTitle"
-     aria-hidden="true">
+                const url = new URL(window.location.href);
+                url.searchParams.set('hostelType', selectedHostel);
 
-    <div class="modal-dialog modal-dialog-centered">
+                window.location.href = url.toString();
 
-        <div class="modal-content border-0 shadow">
+            });
 
-            <div class="modal-header">
-
-                <h5 class="modal-title fw-bold" id="confirmTitle">
-                    Confirm Action
-                </h5>
-
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close">
-                </button>
-
-            </div>
-
-            <div class="modal-body" id="confirmMessage">
-                Are you sure you want to continue?
-            </div>
-
-            <div class="modal-footer">
-
-                <button
-                    type="button"
-                    class="btn btn-outline-secondary"
-                    data-bs-dismiss="modal">
-
-                    Cancel
-
-                </button>
-
-                <button
-                    type="button"
-                    class="btn btn-danger"
-                    id="confirmBtn">
-
-                    Yes, Proceed
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<!-- TOAST NOTIFICATIONS -->
-
-<div
-    class="toast-container position-fixed bottom-0 end-0 p-3"
-    id="toastContainer"
-    style="z-index:1100;">
-</div>
-
-<!-- SCRIPTS -->
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/app.js?v=1008"></script>
+        });
+    </script>
 
 </body>
 </html>
