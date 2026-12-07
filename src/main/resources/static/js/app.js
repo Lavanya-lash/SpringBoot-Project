@@ -2,6 +2,7 @@
 // =====================================================
 // HOSTEL MANAGEMENT SYSTEM - UPDATED APP.JS
 // Fixed 100-room dropdown + student management
+// Improved report card and text visibility
 // =====================================================
 
 const API = '/api/v1/hostel-students';
@@ -1343,11 +1344,13 @@ function renderStudentTable(students) {
 
                 <td>${formatCurrency(student.totalFees)}</td>
 
-                <td class="text-success fw-semibold">
+                <td class="fw-semibold"
+                    style="color:#15803D !important; white-space:nowrap;">
                     ${formatCurrency(student.feesPaid)}
                 </td>
 
-                <td class="fw-bold" style="color:#DC2626 !important; white-space:nowrap;">
+                <td class="fw-bold"
+                    style="color:#DC2626 !important; white-space:nowrap;">
                     ${formatCurrency(getPendingFees(student))}
                 </td>
 
@@ -1611,6 +1614,10 @@ function getReportDateTime(date = new Date()) {
     });
 }
 
+// =====================================================
+// DISPLAY REPORT - IMPROVED COLOUR VISIBILITY
+// =====================================================
+
 function displayReport(title, students, criteria = '') {
     const reportBox = document.getElementById('reportBox');
     if (!reportBox) return;
@@ -1641,15 +1648,18 @@ function displayReport(title, students, criteria = '') {
                         flex-wrap gap-3 mb-4">
 
                 <div>
-                    <div class="text-uppercase small fw-bold text-info mb-2">
+                    <div class="text-uppercase small fw-bold mb-2"
+                         style="color:#0891B2 !important;">
                         Hostel Management System
                     </div>
 
-                    <h4 class="fw-bold mb-1">
+                    <h4 class="fw-bold mb-1"
+                        style="color:#0F172A !important;">
                         ${escapeHTML(title)}
                     </h4>
 
-                    <p class="text-muted mb-0">
+                    <p class="mb-0"
+                       style="color:#475569 !important;">
                         ${escapeHTML(hostelName)}
                     </p>
                 </div>
@@ -1663,60 +1673,115 @@ function displayReport(title, students, criteria = '') {
 
             </div>
 
-            <div class="rounded p-3 mb-4"
-                 style="background:#1E293B;border:1px solid #334155;">
+            <!-- REPORT CRITERIA -->
 
-                <h6 class="fw-bold mb-2">
+            <div class="rounded p-3 mb-4"
+                 style="background:#1E293B !important;
+                        border:1px solid #334155 !important;
+                        color:#FFFFFF !important;">
+
+                <h6 class="fw-bold mb-2"
+                    style="color:#FFFFFF !important;">
                     <i class="bi bi-funnel me-2"></i>
                     Report Criteria
                 </h6>
 
-                <p class="mb-2">
+                <p class="mb-2"
+                   style="color:#FFFFFF !important;">
                     ${escapeHTML(criteria)}
                 </p>
 
-                <small class="text-muted">
+                <small style="color:#CBD5E1 !important;">
                     Data source: Current student records for
                     ${escapeHTML(hostelName)}.
                 </small>
 
             </div>
 
+            <!-- FOUR SUMMARY CARDS -->
+
             <div class="row g-3 mb-4">
 
                 <div class="col-md-3 col-6">
-                    <div class="p-3 rounded bg-light">
-                        <small>Matching Students</small>
-                        <h4>${students.length}</h4>
+                    <div class="p-3 rounded h-100"
+                         style="background:#E8EAF6 !important;
+                                color:#0F172A !important;
+                                border:1px solid #C7D2FE !important;">
+
+                        <small class="d-block mb-2"
+                               style="color:#475569 !important;">
+                            Matching Students
+                        </small>
+
+                        <h4 class="mb-0 fw-bold"
+                            style="color:#0F172A !important;">
+                            ${students.length}
+                        </h4>
                     </div>
                 </div>
 
                 <div class="col-md-3 col-6">
-                    <div class="p-3 rounded bg-light">
-                        <small>Total Fees</small>
-                        <h5>${formatCurrency(totalFees)}</h5>
+                    <div class="p-3 rounded h-100"
+                         style="background:#E3F2FD !important;
+                                color:#0F172A !important;
+                                border:1px solid #BBDEFB !important;">
+
+                        <small class="d-block mb-2"
+                               style="color:#475569 !important;">
+                            Total Fees
+                        </small>
+
+                        <h5 class="mb-0 fw-bold"
+                            style="color:#0F172A !important;">
+                            ${formatCurrency(totalFees)}
+                        </h5>
                     </div>
                 </div>
 
                 <div class="col-md-3 col-6">
-                    <div class="p-3 rounded"
-                         style="background:#E0F2F1 !important; color:#0F172A !important;">
-                        <small style="color:#475569 !important;">Fees Collected</small>
-                        <h5 style="color:#0F172A !important; font-weight:700;">${formatCurrency(collected)}</h5>
+                    <div class="p-3 rounded h-100"
+                         style="background:#E0F2F1 !important;
+                                color:#0F172A !important;
+                                border:1px solid #99F6E4 !important;">
+
+                        <small class="d-block mb-2"
+                               style="color:#475569 !important;">
+                            Fees Collected
+                        </small>
+
+                        <h5 class="mb-0 fw-bold"
+                            style="color:#0F172A !important;">
+                            ${formatCurrency(collected)}
+                        </h5>
                     </div>
                 </div>
 
                 <div class="col-md-3 col-6">
-                    <div class="p-3 rounded"
-                         style="background:#FFF7ED !important; color:#0F172A !important;">
-                        <small style="color:#475569 !important;">Pending Fees</small>
-                        <h5 style="color:#0F172A !important; font-weight:700;">${formatCurrency(pending)}</h5>
+                    <div class="p-3 rounded h-100"
+                         style="background:#FFF7ED !important;
+                                color:#0F172A !important;
+                                border:1px solid #FED7AA !important;">
+
+                        <small class="d-block mb-2"
+                               style="color:#475569 !important;">
+                            Pending Fees
+                        </small>
+
+                        <h5 class="mb-0 fw-bold"
+                            style="color:#0F172A !important;">
+                            ${formatCurrency(pending)}
+                        </h5>
                     </div>
                 </div>
 
             </div>
 
-            <h6 class="fw-bold mb-3">Student-wise Details</h6>
+            <!-- STUDENT DETAILS TABLE -->
+
+            <h6 class="fw-bold mb-3"
+                style="color:#0F172A !important;">
+                Student-wise Details
+            </h6>
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -1735,20 +1800,37 @@ function displayReport(title, students, criteria = '') {
                     <tbody>
                         ${students.map(student => `
                             <tr>
-                                <td>#${escapeHTML(getStudentId(student))}</td>
-                                <td>${escapeHTML(student.studentName)}</td>
-                                <td>${escapeHTML(student.roomNumber)}</td>
-                                <td>${formatCurrency(student.totalFees)}</td>
-                                <td class="text-success">
+                                <td style="color:#334155 !important;">
+                                    #${escapeHTML(getStudentId(student))}
+                                </td>
+
+                                <td style="color:#0F172A !important;">
+                                    ${escapeHTML(student.studentName)}
+                                </td>
+
+                                <td style="color:#334155 !important;">
+                                    ${escapeHTML(student.roomNumber)}
+                                </td>
+
+                                <td style="color:#334155 !important; white-space:nowrap;">
+                                    ${formatCurrency(student.totalFees)}
+                                </td>
+
+                                <td class="fw-semibold"
+                                    style="color:#15803D !important; white-space:nowrap;">
                                     ${formatCurrency(student.feesPaid)}
                                 </td>
-                                <td class="text-danger fw-bold">
+
+                                <td class="fw-bold"
+                                    style="color:#DC2626 !important; white-space:nowrap;">
                                     ${formatCurrency(getPendingFees(student))}
                                 </td>
                             </tr>
                         `).join('') || `
                             <tr>
-                                <td colspan="6" class="text-center py-4">
+                                <td colspan="6"
+                                    class="text-center py-4"
+                                    style="color:#64748B !important;">
                                     No matching student records found.
                                 </td>
                             </tr>
@@ -1759,7 +1841,7 @@ function displayReport(title, students, criteria = '') {
             </div>
 
             <div class="border-top pt-3 mt-3">
-                <small class="text-muted">
+                <small style="color:#64748B !important;">
                     Financial totals above represent the students
                     included in this report. Pending fees are calculated
                     as total fees minus fees paid, using current records.
@@ -2341,5 +2423,3 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 setInterval(updateClock, 1000);
-
-
