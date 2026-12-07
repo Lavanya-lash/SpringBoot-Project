@@ -24,9 +24,7 @@
             --accent-hover: #0F766E;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -34,8 +32,6 @@
             color: var(--text-main);
             font-family: Inter, Arial, sans-serif;
         }
-
-        /* SAME SIDEBAR AS ADD STUDENT */
 
         .sidebar {
             width: 245px;
@@ -120,9 +116,7 @@
             box-shadow: inset 3px 0 #65b7d9;
         }
 
-        .side-link i {
-            font-size: 18px;
-        }
+        .side-link i { font-size: 18px; }
 
         .sidebar-bottom {
             margin-top: auto;
@@ -131,8 +125,6 @@
             color: #bdcde0;
             font-size: 12px;
         }
-
-        /* MAIN CONTENT */
 
         .main-content {
             margin-left: 245px;
@@ -156,17 +148,13 @@
             color: #F8FAFC;
         }
 
-        /* HOSTEL SWITCHER */
-
         .hostel-switch {
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        .hostel-switch label {
-            color: #E5E7EB;
-        }
+        .hostel-switch label { color: #E5E7EB; }
 
         .hostel-switch select {
             min-width: 155px;
@@ -183,8 +171,6 @@
             box-shadow: 0 0 0 .2rem rgba(13,148,136,.18);
         }
 
-        /* STUDENT RECORDS CARD */
-
         .content-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -199,11 +185,7 @@
             font-weight: 700;
         }
 
-        .content-card small {
-            color: var(--text-muted) !important;
-        }
-
-        /* SEARCH */
+        .content-card small { color: var(--text-muted) !important; }
 
         .search-box {
             max-width: 330px;
@@ -222,9 +204,7 @@
             font-size: 14px;
         }
 
-        .search-box input::placeholder {
-            color: var(--text-muted);
-        }
+        .search-box input::placeholder { color: var(--text-muted); }
 
         .search-box input:focus {
             outline: none;
@@ -239,8 +219,6 @@
             color: var(--text-muted);
             pointer-events: none;
         }
-
-        /* BUTTONS */
 
         .btn-primary {
             background: var(--accent);
@@ -297,8 +275,6 @@
             border-color: #BE4458;
             color: white;
         }
-
-        /* TABLE */
 
         .table-responsive {
             border-radius: 8px;
@@ -358,8 +334,6 @@
             color: var(--text-muted) !important;
         }
 
-        /* DELETE MODAL */
-
         .modal-content {
             background: var(--card-bg);
             color: var(--text-main);
@@ -367,26 +341,18 @@
             border-radius: 13px;
         }
 
-        .modal-header {
-            border-bottom: 1px solid var(--border-color);
-        }
+        .modal-header { border-bottom: 1px solid var(--border-color); }
 
         .modal-title {
             color: #F8FAFC;
             font-weight: 700;
         }
 
-        .modal-body {
-            color: #CBD5E1;
-        }
+        .modal-body { color: #CBD5E1; }
 
-        .modal-footer {
-            border-top: 1px solid var(--border-color);
-        }
+        .modal-footer { border-top: 1px solid var(--border-color); }
 
-        .modal .btn-close {
-            filter: invert(1);
-        }
+        .modal .btn-close { filter: invert(1); }
 
         .btn-light {
             background: #334155;
@@ -410,15 +376,11 @@
             border-color: #9F3548;
         }
 
-        /* TOAST */
-
         .toast {
             background: #1E293B;
             color: white;
             border: 1px solid var(--border-color);
         }
-
-        /* RESPONSIVE - SAME SIDEBAR BEHAVIOUR AS ADD STUDENT */
 
         @media (max-width: 767px) {
             .sidebar {
@@ -428,14 +390,10 @@
                 padding: 12px;
             }
 
-            .brand {
-                padding: 5px 8px 12px;
-            }
+            .brand { padding: 5px 8px 12px; }
 
             .nav-heading,
-            .sidebar-bottom {
-                display: none;
-            }
+            .sidebar-bottom { display: none; }
 
             .sidebar nav {
                 display: flex;
@@ -450,9 +408,7 @@
                 font-size: 12px;
             }
 
-            .side-link i {
-                font-size: 15px;
-            }
+            .side-link i { font-size: 15px; }
 
             .main-content {
                 margin-left: 0;
@@ -464,40 +420,26 @@
                 gap: 10px;
             }
 
-            .content-card {
-                padding: 18px;
-            }
+            .content-card { padding: 18px; }
 
-            .page-title {
-                font-size: 21px;
-            }
+            .page-title { font-size: 21px; }
 
-            .search-box {
-                max-width: 100%;
-            }
+            .search-box { max-width: 100%; }
         }
 
         @media (max-width: 480px) {
-            .main-content {
-                padding: 14px 9px;
-            }
+            .main-content { padding: 14px 9px; }
 
-            .topbar {
-                align-items: flex-start;
-            }
+            .topbar { align-items: flex-start; }
 
             .hostel-switch {
                 width: 100%;
                 justify-content: space-between;
             }
 
-            .hostel-switch select {
-                flex: 1;
-            }
+            .hostel-switch select { flex: 1; }
 
-            .content-card {
-                padding: 12px;
-            }
+            .content-card { padding: 12px; }
 
             .table thead th,
             .table tbody td {
@@ -509,8 +451,6 @@
 </head>
 
 <body>
-
-    <!-- SAME SIDEBAR AS ADD STUDENT -->
 
     <aside class="sidebar">
 
@@ -528,7 +468,6 @@
         <div class="nav-heading">Main Menu</div>
 
         <nav>
-
             <a href="/index.html" class="side-link">
                 <i class="bi bi-grid-1x2-fill"></i>
                 Dashboard
@@ -544,16 +483,10 @@
                 Manage Students
             </a>
 
-            <a href="/rooms.html" class="side-link">
-                <i class="bi bi-door-closed"></i>
-                Room Management
-            </a>
-
             <a href="/reports.html" class="side-link">
                 <i class="bi bi-file-earmark-bar-graph"></i>
                 Reports
             </a>
-
         </nav>
 
         <div class="sidebar-bottom">
@@ -563,18 +496,14 @@
 
     </aside>
 
-    <!-- MAIN CONTENT -->
-
     <main class="main-content">
 
         <div class="topbar">
-
             <div>
                 <h1 class="page-title">Manage Students</h1>
             </div>
 
             <div class="hostel-switch">
-
                 <label for="hostelSwitcher" class="fw-semibold">
                     Hostel
                 </label>
@@ -583,24 +512,18 @@
                     <option value="BOYS">Boys Hostel</option>
                     <option value="GIRLS">Girls Hostel</option>
                 </select>
-
             </div>
-
         </div>
-
-        <!-- STUDENT RECORDS -->
 
         <section class="content-card">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-
                 <div>
                     <h5 class="mb-1">Student Records</h5>
                     <small>View and manage hostel students</small>
                 </div>
 
                 <div class="d-flex align-items-center gap-2 flex-wrap">
-
                     <div class="search-box">
                         <i class="bi bi-search"></i>
 
@@ -616,15 +539,10 @@
                         <i class="bi bi-plus-lg me-1"></i>
                         Add Student
                     </a>
-
                 </div>
-
             </div>
 
-            <!-- BULK ACTIONS -->
-
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-
                 <div class="small" style="color:#94A3B8;">
                     <span id="selectedCount">0</span> students selected
                 </div>
@@ -633,20 +551,13 @@
                     type="button"
                     class="btn btn-sm btn-outline-danger"
                     onclick="deleteSelected()">
-
                     <i class="bi bi-trash me-1"></i>
                     Delete Selected
-
                 </button>
-
             </div>
 
-            <!-- STUDENT TABLE -->
-
             <div class="table-responsive">
-
                 <table class="table table-hover">
-
                     <thead>
                         <tr>
                             <th>
@@ -656,7 +567,6 @@
                                     id="selectAll"
                                     onchange="toggleAll(this.checked)">
                             </th>
-
                             <th>Student ID</th>
                             <th>Student Name</th>
                             <th>Room Number</th>
@@ -669,30 +579,21 @@
                     </thead>
 
                     <tbody id="studentTable">
-
                         <tr>
                             <td colspan="9" class="empty-state">
-
                                 <div class="spinner-border spinner-border-sm text-info"></div>
-
                                 <div class="mt-2">
                                     Loading student records...
                                 </div>
-
                             </td>
                         </tr>
-
                     </tbody>
-
                 </table>
-
             </div>
 
         </section>
 
     </main>
-
-    <!-- DELETE CONFIRMATION MODAL -->
 
     <div
         class="modal fade"
@@ -701,11 +602,9 @@
         aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered">
-
             <div class="modal-content">
 
                 <div class="modal-header">
-
                     <h5 class="modal-title">
                         <i class="bi bi-exclamation-triangle text-warning me-2"></i>
                         Confirm Delete
@@ -716,7 +615,6 @@
                         class="btn-close"
                         data-bs-dismiss="modal">
                     </button>
-
                 </div>
 
                 <div class="modal-body">
@@ -724,7 +622,6 @@
                 </div>
 
                 <div class="modal-footer">
-
                     <button
                         type="button"
                         class="btn btn-light"
@@ -736,28 +633,19 @@
                         type="button"
                         class="btn btn-danger"
                         id="confirmDeleteButton">
-
                         <i class="bi bi-trash me-1"></i>
                         Delete
-
                     </button>
-
                 </div>
 
             </div>
-
         </div>
-
     </div>
-
-    <!-- TOAST CONTAINER -->
 
     <div
         id="toastContainer"
         class="toast-container position-fixed bottom-0 end-0 p-3">
     </div>
-
-    <!-- SCRIPTS -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
