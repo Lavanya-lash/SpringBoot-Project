@@ -16,137 +16,261 @@
 
         body {
             margin: 0;
-            background: #f4f6fb;
+            background: #0b1220;
             font-family: Arial, sans-serif;
-            color: #1e293b;
+            color: #f8fafc;
         }
 
         .sidebar {
             position: fixed;
             top: 0;
             left: 0;
-            width: 250px;
+            width: 245px;
             height: 100vh;
-            background: #172554;
+            background: #142d4c;
             color: white;
-            padding: 25px 18px;
+            padding: 25px 16px;
             z-index: 1000;
+            display: flex;
+            flex-direction: column;
         }
 
         .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 8px 10px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            margin-bottom: 28px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.12);
+            border-radius: 12px;
             font-size: 22px;
+        }
+
+        .brand-name {
+            font-size: 20px;
             font-weight: 700;
-            margin-bottom: 35px;
-            padding-left: 12px;
+            margin-bottom: 4px;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        .menu-heading {
+            color: #9fb4cc;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0 12px;
+            margin-bottom: 15px;
         }
 
         .sidebar a {
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #cbd5e1;
+            color: #d7e2ef;
             text-decoration: none;
-            padding: 13px 14px;
-            margin-bottom: 8px;
-            border-radius: 8px;
-            font-size: 15px;
+            padding: 15px 13px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            font-size: 14px;
+            border-left: 3px solid transparent;
         }
 
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: #2563eb;
+        .sidebar a i {
+            font-size: 18px;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255,255,255,0.08);
             color: white;
         }
 
+        .sidebar a.active {
+            background: #20466b;
+            border-left-color: #67c7e8;
+            color: white;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            padding: 20px 10px 8px;
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+
         .main-content {
-            margin-left: 250px;
-            padding: 30px;
+            margin-left: 245px;
             min-height: 100vh;
+            padding: 25px 30px;
         }
 
         .topbar {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             margin-bottom: 28px;
         }
 
         .page-title {
-            font-size: 27px;
+            font-size: 22px;
             font-weight: 700;
             margin: 0;
+            color: #f8fafc;
         }
 
         .page-subtitle {
-            color: #64748b;
-            margin-top: 6px;
-            font-size: 14px;
-        }
-
-        .hostel-badge {
-            background: #dbeafe;
-            color: #1d4ed8;
-            padding: 9px 15px;
-            border-radius: 20px;
-            font-weight: 600;
+            color: #94a3b8;
+            margin-top: 5px;
             font-size: 13px;
         }
 
-        .form-card {
-            background: white;
-            border-radius: 14px;
-            padding: 30px;
-            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
-            max-width: 1000px;
+        .admin-badge {
+            background: #ffffff;
+            color: #64748b;
+            padding: 11px 17px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
         }
 
-        .section-title {
-            font-size: 18px;
+        .admin-badge i {
+            color: #2563eb;
+            margin-right: 7px;
+        }
+
+        .form-card {
+            background: #172334;
+            border: 1px solid #334155;
+            border-radius: 15px;
+            max-width: 695px;
+            width: 100%;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .form-card-header {
+            padding: 22px 25px;
+            background: #202d40;
+            border-bottom: 1px solid #334155;
+        }
+
+        .form-card-header h5 {
+            font-size: 20px;
             font-weight: 700;
-            margin-bottom: 22px;
-            color: #1e293b;
+            margin: 0 0 7px;
+            color: #f8fafc;
+        }
+
+        .form-card-header h5 i {
+            color: #3b82f6;
+            margin-right: 9px;
+        }
+
+        .form-card-header p {
+            color: #94a3b8;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .form-card-body {
+            padding: 28px 25px 20px;
         }
 
         .form-label {
-            font-weight: 600;
+            color: #e2e8f0;
             font-size: 14px;
-            margin-bottom: 8px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .required {
+            color: #f87171;
         }
 
         .form-control,
         .form-select {
-            min-height: 45px;
-            border: 1px solid #cbd5e1;
+            min-height: 46px;
+            background: #202d40;
+            color: #f8fafc;
+            border: 1px solid #475569;
             border-radius: 8px;
+            padding: 10px 13px;
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
         }
 
         .form-control:focus,
         .form-select:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            background: #202d40;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
         }
 
-        .form-text {
-            color: #64748b;
+        .form-select option {
+            background: #202d40;
+            color: white;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 28px;
+        }
+
+        .btn-save {
+            background: #0d9488;
+            border: 1px solid #0d9488;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-save:hover {
+            background: #0f766e;
+            color: white;
+        }
+
+        .btn-cancel {
+            background: transparent;
+            border: 1px solid #64748b;
+            color: #cbd5e1;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .btn-cancel:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .form-note {
+            color: #94a3b8;
             font-size: 12px;
-        }
-
-        .btn-primary {
-            background: #2563eb;
-            border-color: #2563eb;
-            padding: 11px 22px;
-            border-radius: 8px;
-            font-weight: 600;
-        }
-
-        .btn-primary:hover {
-            background: #1d4ed8;
-        }
-
-        .btn-light {
-            padding: 11px 22px;
-            border-radius: 8px;
-            font-weight: 600;
+            margin-top: 18px;
         }
 
         @media (max-width: 768px) {
@@ -156,31 +280,42 @@
             }
 
             .sidebar-brand {
-                font-size: 0;
-                padding: 0;
+                justify-content: center;
+                padding: 5px 0 20px;
             }
 
-            .sidebar-brand i {
-                font-size: 24px;
+            .brand-icon {
+                width: 43px;
+                height: 43px;
+            }
+
+            .brand-text,
+            .menu-heading,
+            .sidebar a span,
+            .sidebar-bottom {
+                display: none;
             }
 
             .sidebar a {
                 justify-content: center;
-                font-size: 0;
-                padding: 13px 5px;
-            }
-
-            .sidebar a i {
-                font-size: 20px;
+                padding: 14px 5px;
             }
 
             .main-content {
                 margin-left: 70px;
-                padding: 18px;
+                padding: 20px 14px;
             }
 
-            .form-card {
-                padding: 20px;
+            .form-card-body {
+                padding: 22px 18px;
+            }
+
+            .form-card-header {
+                padding: 20px 18px;
+            }
+
+            .topbar {
+                gap: 10px;
             }
         }
     </style>
@@ -192,24 +327,42 @@
     <aside class="sidebar">
 
         <div class="sidebar-brand">
-            <i class="bi bi-buildings"></i> HMS
+            <div class="brand-icon">
+                <i class="bi bi-building"></i>
+            </div>
+
+            <div class="brand-text">
+                <div class="brand-name">HMS</div>
+                <div class="brand-subtitle">Hostel Management<br>System</div>
+            </div>
         </div>
 
+        <div class="menu-heading">MAIN MENU</div>
+
         <a href="index.html">
-            <i class="bi bi-grid"></i> Dashboard
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
         </a>
 
         <a href="add.html" class="active">
-            <i class="bi bi-person-plus"></i> Add Student
+            <i class="bi bi-person-plus"></i>
+            <span>Add Student</span>
         </a>
 
         <a href="manage.html">
-            <i class="bi bi-people"></i> Manage Students
+            <i class="bi bi-people"></i>
+            <span>Manage Students</span>
         </a>
 
         <a href="reports.html">
-            <i class="bi bi-file-earmark-bar-graph"></i> Reports
+            <i class="bi bi-file-earmark-bar-graph"></i>
+            <span>Reports</span>
         </a>
+
+        <div class="sidebar-bottom">
+            <i class="bi bi-shield-check me-2"></i>
+            Administrator Panel
+        </div>
 
     </aside>
 
@@ -223,123 +376,149 @@
                 <p class="page-subtitle">Register a new hostel student</p>
             </div>
 
-            <span class="hostel-badge" id="hostelBadge">
-                <i class="bi bi-buildings"></i> Hostel
-            </span>
+            <div class="admin-badge">
+                <i class="bi bi-person-circle"></i>
+                Administrator
+            </div>
 
         </div>
 
+        <!-- STUDENT FORM -->
         <div class="form-card">
 
-            <form id="studentForm">
-
-                <h5 class="section-title">
-                    <i class="bi bi-person-vcard text-primary"></i>
-                    Student Information
+            <div class="form-card-header">
+                <h5>
+                    <i class="bi bi-person-plus"></i>
+                    Register New Student
                 </h5>
 
-                <div class="row g-4">
+                <p>Enter the student's information below.</p>
+            </div>
 
-                    <div class="col-md-6">
-                        <label for="sName" class="form-label">Student Name</label>
+            <div class="form-card-body">
 
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="sName"
-                            name="studentName"
-                            placeholder="Enter student name"
-                            required
-                            pattern="[A-Za-z ]+"
-                            title="Only letters and spaces are allowed">
-                    </div>
+                <form id="studentForm">
 
-                    <div class="col-md-6">
-                        <label for="sRoom" class="form-label">Room Number</label>
+                    <div class="row g-4">
 
-                        <select
-                            id="sRoom"
-                            name="roomNumber"
-                            class="form-select"
-                            required>
+                        <!-- STUDENT NAME -->
+                        <div class="col-12">
+                            <label for="sName" class="form-label">
+                                Student Name <span class="required">*</span>
+                            </label>
 
-                            <option value="">Loading rooms...</option>
-
-                        </select>
-
-                        <div class="form-text">
-                            Available beds and full rooms are displayed automatically.
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="sName"
+                                name="studentName"
+                                placeholder="Enter full name"
+                                pattern="[A-Za-z ]+"
+                                title="Only letters and spaces are allowed"
+                                required>
                         </div>
+
+                        <!-- ROOM NUMBER -->
+                        <div class="col-md-6">
+                            <label for="sRoom" class="form-label">
+                                Room Number <span class="required">*</span>
+                            </label>
+
+                            <select
+                                id="sRoom"
+                                name="roomNumber"
+                                class="form-select"
+                                required>
+
+                                <option value="">Loading rooms...</option>
+
+                            </select>
+                        </div>
+
+                        <!-- ADMISSION DATE -->
+                        <div class="col-md-6">
+                            <label for="sDate" class="form-label">
+                                Admission Date <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="sDate"
+                                name="admissionDate"
+                                required>
+                        </div>
+
+                        <!-- TOTAL FEES -->
+                        <div class="col-md-6">
+                            <label for="sFees" class="form-label">
+                                Total Fees (₹) <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="sFees"
+                                name="totalFees"
+                                placeholder="Enter total fees"
+                                min="0"
+                                step="0.01"
+                                required>
+                        </div>
+
+                        <!-- FEES PAID -->
+                        <div class="col-md-6">
+                            <label for="sPaid" class="form-label">
+                                Fees Paid (₹) <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="sPaid"
+                                name="feesPaid"
+                                placeholder="Enter paid fees"
+                                min="0"
+                                step="0.01"
+                                value="0"
+                                required>
+                        </div>
+
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="sDate" class="form-label">Admission Date</label>
+                    <!-- BUTTONS -->
+                    <div class="form-actions">
 
-                        <input
-                            type="date"
-                            class="form-control"
-                            id="sDate"
-                            name="admissionDate"
-                            required>
+                        <button
+                            type="submit"
+                            class="btn btn-save"
+                            id="submitStudentBtn">
+
+                            <i class="bi bi-check-circle me-1"></i>
+                            Save Student
+
+                        </button>
+
+                        <button
+                            type="reset"
+                            class="btn btn-cancel"
+                            id="resetStudentForm">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancel
+
+                        </button>
+
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="sFees" class="form-label">Total Fees (₹)</label>
-
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="sFees"
-                            name="totalFees"
-                            placeholder="Enter total fees"
-                            min="0"
-                            step="0.01"
-                            required>
+                    <div class="form-note">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Fields marked with <span class="required">*</span> are mandatory.
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="sPaid" class="form-label">Fees Paid (₹)</label>
+                </form>
 
-                        <input
-                            type="number"
-                            class="form-control"
-                            id="sPaid"
-                            name="feesPaid"
-                            placeholder="Enter paid amount"
-                            min="0"
-                            step="0.01"
-                            value="0"
-                            required>
-                    </div>
-
-                </div>
-
-                <hr class="my-4">
-
-                <div class="d-flex justify-content-end gap-2">
-
-                    <button
-                        type="reset"
-                        class="btn btn-light border"
-                        id="resetStudentForm">
-
-                        <i class="bi bi-arrow-counterclockwise"></i> Reset
-
-                    </button>
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                        id="submitStudentBtn">
-
-                        <i class="bi bi-person-plus"></i> Add Student
-
-                    </button>
-
-                </div>
-
-            </form>
-
+            </div>
         </div>
 
     </main>
