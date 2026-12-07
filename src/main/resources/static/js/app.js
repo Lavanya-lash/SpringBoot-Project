@@ -120,14 +120,16 @@ function displayReport(title, students, criteria = '') {
                 </div>
 
                 <div class="col-md-3 col-6">
-                    <div class="p-3 rounded bg-light">
+                    <div class="p-3 rounded"
+                         style="background:#E0F2F1">
                         <small>Fees Collected</small>
                         <h5>${formatCurrency(collected)}</h5>
                     </div>
                 </div>
 
                 <div class="col-md-3 col-6">
-                     <div class="p-3 rounded bg-light">
+                    <div class="p-3 rounded"
+                         style="background:#FFF7ED">
                         <small>Pending Fees</small>
                         <h5>${formatCurrency(pending)}</h5>
                     </div>
