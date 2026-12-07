@@ -9,7 +9,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/style.css?v=1013" rel="stylesheet">
+    <link href="/css/style.css?v=1014" rel="stylesheet">
 
     <style>
         * {
@@ -20,7 +20,6 @@
             --page-bg: #0B1120;
             --card-bg: #161F2E;
             --input-bg: #1E293B;
-            --hover-bg: #253247;
             --text-main: #E5E7EB;
             --text-muted: #94A3B8;
             --border-color: #303C4D;
@@ -35,7 +34,7 @@
             color: var(--text-main);
         }
 
-        /* SIDEBAR */
+        /* SIDEBAR - MATCHING MANAGE STUDENTS */
 
         .sidebar {
             width: 245px;
@@ -161,8 +160,6 @@
             color: var(--text-muted);
         }
 
-        /* HOSTEL LABEL */
-
         #hostelLabel {
             background: #123B45 !important;
             color: #5EEAD4 !important;
@@ -197,11 +194,9 @@
         .report-card p {
             font-size: 13px;
             color: var(--text-muted);
-            min-height: 38px;
+            min-height: 40px;
             line-height: 1.6;
         }
-
-        /* REPORT ICONS */
 
         .report-icon {
             width: 46px;
@@ -269,7 +264,7 @@
             filter: invert(1);
         }
 
-        /* GENERATE REPORT BUTTON */
+        /* BUTTON */
 
         .btn-primary {
             background: var(--accent) !important;
@@ -286,15 +281,31 @@
             border-color: var(--accent-hover) !important;
         }
 
-        /* REPORT RESULTS */
+        /* REPORT INFORMATION */
+
+        .report-help {
+            background: #14263D;
+            border: 1px solid #29415E;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-top: 24px;
+            color: #CBD5E1;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .report-help i {
+            color: #65B7D9;
+        }
+
+        /* GENERATED REPORT */
 
         .report-result {
             margin-top: 28px;
             color: var(--text-main);
         }
 
-        .report-result .card,
-        .report-result .report-card {
+        .report-result .card {
             background: var(--card-bg) !important;
             color: var(--text-main) !important;
             border: 1px solid var(--border-color) !important;
@@ -329,18 +340,6 @@
             border-color: var(--border-color) !important;
         }
 
-        .report-result .btn-outline-primary {
-            color: #5EEAD4;
-            border-color: #0D9488;
-        }
-
-        .report-result .btn-outline-primary:hover {
-            background: #0D9488;
-            color: white;
-        }
-
-        /* FIX LIGHT BOOTSTRAP BACKGROUNDS IN GENERATED REPORTS */
-
         .report-result .bg-light,
         .report-result .bg-white,
         .report-result .bg-info-subtle,
@@ -363,27 +362,6 @@
             color: #E5E7EB !important;
         }
 
-        /* PENDING FEES SUMMARY */
-
-        .report-result .alert-info {
-            background: #123B45 !important;
-            color: #CCFBF1 !important;
-            border: 1px solid #176B68 !important;
-        }
-
-        .report-result .alert-info * {
-            color: #CCFBF1 !important;
-        }
-
-        /* SUMMARY NUMBERS */
-
-        .report-result .card h2,
-        .report-result .card h3,
-        .report-result .card h4,
-        .report-result .card .display-6 {
-            color: #F8FAFC !important;
-        }
-
         .report-result .text-muted {
             color: #CBD5E1 !important;
         }
@@ -392,7 +370,20 @@
             color: #F8FAFC !important;
         }
 
-        /* RESPONSIVE - SAME AS ADD STUDENT */
+        .report-result .text-success {
+            color: #34D399 !important;
+        }
+
+        .report-result .text-danger {
+            color: #F87171 !important;
+        }
+
+        .report-result .btn-danger {
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        /* RESPONSIVE */
 
         @media (max-width: 767px) {
             .sidebar {
@@ -509,7 +500,7 @@
                 <h1 class="page-title">Reports</h1>
 
                 <div class="subtitle">
-                    Generate and download hostel management reports
+                    Generate, review and download hostel management reports
                 </div>
             </div>
 
@@ -536,12 +527,12 @@
                     <h5>Pending Fees Report</h5>
 
                     <p>
-                        Find students whose pending fees meet or exceed
-                        a specified amount.
+                        Find students whose outstanding fees are equal to
+                        or greater than the amount you specify.
                     </p>
 
                     <label for="pendingAmount" class="form-label">
-                        Minimum Pending Amount (₹)
+                        Minimum Pending Amount (INR)
                     </label>
 
                     <input
@@ -550,7 +541,13 @@
                         id="pendingAmount"
                         min="0"
                         step="0.01"
-                        placeholder="Enter amount">
+                        placeholder="Enter minimum amount"
+                        aria-describedby="pendingHelp">
+
+                    <small id="pendingHelp" class="text-secondary d-block mb-3">
+                        Students with pending fees at or above this amount
+                        will be included.
+                    </small>
 
                     <button
                         type="button"
@@ -579,7 +576,8 @@
                     <h5>Room Occupancy Report</h5>
 
                     <p>
-                        View the students assigned to a particular room.
+                        View the students currently assigned to a particular
+                        room and review its occupancy.
                     </p>
 
                     <label for="roomFilter" class="form-label">
@@ -588,7 +586,8 @@
 
                     <select
                         class="form-select mb-3"
-                        id="roomFilter">
+                        id="roomFilter"
+                        required>
 
                         <option value="">Select Room Number</option>
 
@@ -658,6 +657,10 @@
 
                     </select>
 
+                    <small class="text-secondary d-block mb-3">
+                        Room capacity: 3 beds.
+                    </small>
+
                     <button
                         type="button"
                         class="btn btn-primary w-100"
@@ -685,7 +688,7 @@
                     <h5>Admission Date Report</h5>
 
                     <p>
-                        View student admissions within a selected date range.
+                        View students admitted during a selected date period.
                     </p>
 
                     <label for="dateFrom" class="form-label">
@@ -695,7 +698,9 @@
                     <input
                         type="date"
                         class="form-control mb-3"
-                        id="dateFrom">
+                        id="dateFrom"
+                        max="9999-12-31"
+                        required>
 
                     <label for="dateTo" class="form-label">
                         To Date
@@ -704,7 +709,13 @@
                     <input
                         type="date"
                         class="form-control mb-3"
-                        id="dateTo">
+                        id="dateTo"
+                        max="9999-12-31"
+                        required>
+
+                    <small class="text-secondary d-block mb-3">
+                        Both selected dates are included in the report.
+                    </small>
 
                     <button
                         type="button"
@@ -722,9 +733,27 @@
 
         </div>
 
+        <!-- REPORT INFORMATION -->
+
+        <div class="report-help">
+            <div class="fw-bold mb-1">
+                <i class="bi bi-info-circle me-2"></i>
+                About HMS Reports
+            </div>
+
+            Reports are generated using the current student records for the
+            selected hostel. Financial totals show the recorded fees, payments
+            and outstanding balances of the students included in each report.
+            You can download the generated report as a PDF.
+        </div>
+
         <!-- GENERATED REPORT -->
 
-        <section class="report-result" id="reportBox"></section>
+        <section
+            class="report-result"
+            id="reportBox"
+            aria-live="polite">
+        </section>
 
     </main>
 
@@ -739,7 +768,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script src="/js/app.js?v=1013"></script>
+    <script src="/js/app.js?v=1014"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -759,10 +788,14 @@
                 return;
             }
 
-            document.getElementById('hostelLabel').textContent =
-                hostel === 'BOYS' ? 'Boys Hostel' : 'Girls Hostel';
+            const hostelLabel = document.getElementById('hostelLabel');
 
-            // Preserve selected hostel when navigating between pages.
+            if (hostelLabel) {
+                hostelLabel.textContent =
+                    hostel === 'BOYS' ? 'Boys Hostel' : 'Girls Hostel';
+            }
+
+            // Preserve selected hostel while navigating.
 
             document.querySelectorAll('.sidebar a[href]').forEach(link => {
 
@@ -777,6 +810,23 @@
                 }
 
             });
+
+            // Keep the date range logical.
+
+            const fromInput = document.getElementById('dateFrom');
+            const toInput = document.getElementById('dateTo');
+
+            if (fromInput && toInput) {
+
+                fromInput.addEventListener('change', function () {
+                    toInput.min = this.value || '';
+                });
+
+                toInput.addEventListener('change', function () {
+                    fromInput.max = this.value || '9999-12-31';
+                });
+
+            }
 
         });
     </script>
