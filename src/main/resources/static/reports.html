@@ -15,12 +15,27 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --page-bg: #0B1120;
+            --sidebar-bg: #0F172A;
+            --card-bg: #161F2E;
+            --input-bg: #1E293B;
+            --hover-bg: #253247;
+            --text-main: #E5E7EB;
+            --text-muted: #94A3B8;
+            --border-color: #303C4D;
+            --accent: #0D9488;
+            --accent-hover: #0F766E;
+        }
+
         body {
             margin: 0;
-            background: #f4f6fa;
+            background: var(--page-bg);
             font-family: Arial, sans-serif;
-            color: #17243a;
+            color: var(--text-main);
         }
+
+        /* SIDEBAR */
 
         .sidebar {
             width: 250px;
@@ -28,16 +43,18 @@
             position: fixed;
             top: 0;
             left: 0;
-            background: #14243d;
+            background: var(--sidebar-bg);
             color: white;
             padding: 25px 16px;
             z-index: 1000;
+            border-right: 1px solid var(--border-color);
         }
 
         .brand {
             font-size: 21px;
             font-weight: 700;
             padding: 5px 12px 28px;
+            color: #fff;
         }
 
         .sidebar a {
@@ -45,26 +62,34 @@
             align-items: center;
             gap: 13px;
             padding: 13px 15px;
-            color: #c6d0df;
+            color: #CBD5E1;
             text-decoration: none;
             border-radius: 8px;
             margin-bottom: 7px;
             font-size: 14px;
+            transition: .2s;
         }
 
         .sidebar a:hover,
         .sidebar a.active {
-            background: #263d5d;
+            background: #253F5C;
             color: white;
         }
 
         .sidebar a.active {
-            border-left: 3px solid #5c9df5;
+            border-left: 3px solid #38BDF8;
         }
+
+        .sidebar hr {
+            border-color: #475569 !important;
+        }
+
+        /* MAIN CONTENT */
 
         .main {
             margin-left: 250px;
             padding: 30px;
+            min-height: 100vh;
         }
 
         .topbar {
@@ -80,20 +105,55 @@
             font-size: 25px;
             font-weight: 700;
             margin-bottom: 5px;
+            color: #F8FAFC;
         }
 
         .subtitle {
             font-size: 14px;
-            color: #78869a;
+            color: var(--text-muted);
         }
 
-        .report-card {
-            background: white;
-            border: 0;
-            border-radius: 12px;
-            height: 100%;
-            box-shadow: 0 3px 14px rgba(20, 36, 61, .05);
+        /* HOSTEL LABEL */
+
+        #hostelLabel {
+            background: #123B45 !important;
+            color: #5EEAD4 !important;
+            border: 1px solid #176B68;
+            font-weight: 600;
         }
+
+        /* REPORT CARDS */
+
+        .report-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            height: 100%;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .15);
+            color: var(--text-main);
+            transition: transform .2s, border-color .2s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            border-color: #475569;
+        }
+
+        .report-card h5 {
+            font-weight: 700;
+            font-size: 17px;
+            color: #F8FAFC;
+            margin-bottom: 10px;
+        }
+
+        .report-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            min-height: 38px;
+            line-height: 1.6;
+        }
+
+        /* REPORT ICONS */
 
         .report-icon {
             width: 46px;
@@ -106,32 +166,132 @@
             margin-bottom: 18px;
         }
 
-        .report-card h5 {
-            font-weight: 700;
-            font-size: 17px;
+        .report-icon.bg-warning-subtle {
+            background: #493719 !important;
+            color: #FBBF24 !important;
         }
 
-        .report-card p {
-            font-size: 13px;
-            color: #78869a;
-            min-height: 38px;
+        .report-icon.bg-info-subtle {
+            background: #153B50 !important;
+            color: #38BDF8 !important;
         }
+
+        .report-icon.bg-success-subtle {
+            background: #123B32 !important;
+            color: #34D399 !important;
+        }
+
+        /* FORM FIELDS */
 
         .form-label {
             font-size: 13px;
             font-weight: 600;
-            color: #536176;
+            color: #CBD5E1;
         }
 
-        .form-control {
+        .form-control,
+        .form-select {
             min-height: 43px;
-            border-color: #e1e6ee;
+            background-color: var(--input-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            color: #F8FAFC !important;
             font-size: 14px;
+            border-radius: 8px;
         }
+
+        .form-control::placeholder {
+            color: #94A3B8;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: var(--input-bg) !important;
+            border-color: #0D9488 !important;
+            box-shadow: 0 0 0 .2rem rgba(13, 148, 136, .18) !important;
+            color: white !important;
+        }
+
+        .form-select option,
+        .form-select optgroup {
+            background: #1E293B;
+            color: white;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        /* GENERATE REPORT BUTTON */
+
+        .btn-primary {
+            background: var(--accent) !important;
+            border-color: var(--accent) !important;
+            color: white !important;
+            font-weight: 600;
+            border-radius: 8px;
+            min-height: 43px;
+            transition: .2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover) !important;
+            border-color: var(--accent-hover) !important;
+        }
+
+        /* REPORT RESULTS */
 
         .report-result {
-            margin-top: 25px;
+            margin-top: 28px;
+            color: var(--text-main);
         }
+
+        .report-result .card,
+        .report-result .report-card {
+            background: var(--card-bg) !important;
+            color: var(--text-main) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        .report-result h3,
+        .report-result h4,
+        .report-result h5,
+        .report-result h6 {
+            color: #F8FAFC;
+        }
+
+        .report-result p,
+        .report-result small {
+            color: var(--text-muted);
+        }
+
+        .report-result .table {
+            color: var(--text-main);
+            border-color: var(--border-color);
+        }
+
+        .report-result .table th {
+            background: #1E293B;
+            color: #F8FAFC;
+            border-color: var(--border-color);
+        }
+
+        .report-result .table td {
+            background: var(--card-bg);
+            color: #E5E7EB;
+            border-color: var(--border-color);
+        }
+
+        .report-result .btn-outline-primary {
+            color: #5EEAD4;
+            border-color: #0D9488;
+        }
+
+        .report-result .btn-outline-primary:hover {
+            background: #0D9488;
+            color: white;
+        }
+
+        /* MOBILE */
 
         .mobile-menu {
             display: none;
@@ -160,6 +320,10 @@
         @media(max-width: 576px) {
             .main {
                 padding: 15px;
+            }
+
+            .page-title {
+                font-size: 22px;
             }
         }
     </style>
@@ -236,8 +400,7 @@
 
         </div>
 
-        <span class="badge bg-primary-subtle text-primary px-3 py-2"
-              id="hostelLabel">
+        <span class="badge px-3 py-2" id="hostelLabel">
             Hostel
         </span>
 
@@ -501,7 +664,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script src="/js/app.js?v=1005"></script>
+<script src="/js/app.js?v=1010"></script>
 
 <script>
 function toggleSidebar() {
@@ -509,6 +672,7 @@ function toggleSidebar() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+
     const params = new URLSearchParams(window.location.search);
     const hostelFromUrl = params.get('hostelType');
 
@@ -527,6 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
         hostel === 'BOYS' ? 'Boys Hostel' : 'Girls Hostel';
 
     document.querySelectorAll('.sidebar a[href]').forEach(link => {
+
         const url = new URL(link.href, window.location.origin);
 
         if (
@@ -537,7 +702,9 @@ document.addEventListener('DOMContentLoaded', () => {
             url.searchParams.set('hostelType', hostel);
             link.href = url.pathname + url.search;
         }
+
     });
+
 });
 </script>
 
