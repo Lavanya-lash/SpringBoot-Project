@@ -617,3 +617,91 @@ select option:disabled {
         margin-bottom: 12px;
     }
 }
+
+/* ========== GLOBAL DARK FORM FIX ========== */
+
+input,
+input.form-control,
+input.form-control-sm,
+select,
+select.form-select,
+textarea,
+textarea.form-control {
+    background-color: #1E293B !important;
+    color: #F9FAFB !important;
+    border: 1px solid #475569 !important;
+    caret-color: #FFFFFF !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    background-color: #1E293B !important;
+    color: #FFFFFF !important;
+    border-color: #38BDF8 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #94A3B8 !important;
+    opacity: 1 !important;
+}
+
+select option {
+    background-color: #1E293B !important;
+    color: #FFFFFF !important;
+}
+
+select option:disabled {
+    color: #F87171 !important;
+}
+
+/* Date input icon */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}
+
+/* Bootstrap autofill */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #FFFFFF !important;
+    box-shadow: 0 0 0 1000px #1E293B inset !important;
+}
+
+/* Dark report panels and summary cards */
+.report-container,
+.report-card,
+.report-result,
+.report-summary-card {
+    background-color: #161F2E !important;
+    color: #E5E7EB !important;
+    border-color: #303C4D !important;
+}
+
+.report-container *,
+.report-card *,
+.report-result *,
+.report-summary-card * {
+    color: inherit;
+}
+
+/* Keep report buttons readable */
+.report-container button,
+.report-card button,
+.report-result button {
+    color: #FFFFFF !important;
+}
+
+/* Prevent light backgrounds on common content sections */
+.bg-white {
+    background-color: #161F2E !important;
+    color: #E5E7EB !important;
+}
+
+/* Text selection */
+::selection {
+    background: #0D9488;
+    color: #FFFFFF;
+}
