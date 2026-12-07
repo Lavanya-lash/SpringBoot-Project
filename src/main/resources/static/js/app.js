@@ -1732,39 +1732,52 @@ async function initializeStudentForm() {
 // =====================================================
 
 async function loadStudents() {
-    const tableBody = document.getElementById('studentTable');
-    if (!tableBody) return;
 
-    tableBody.innerHTML = `
-        <tr>
-            <td colspan="9" class="text-center py-4">
-                <div class="spinner-border spinner-border-sm me-2"
-                     style="color:#163A5F;"></div>
-                Loading student records...
-            </td>
-        </tr>
-    `;
+    const tableBody = document.getElementById('studentTable');
 
     try {
+
         allStudents = await getStudents();
-        renderStudentTable(allStudents);
+
+        // Update student table
+        if (tableBody) {
+            renderStudentTable(allStudents);
+        }
+
+        // Update dashboard recent admissions
+        renderRecentAdmissions(allStudents);
 
     } catch (error) {
+
         console.error('Student loading error:', error);
 
-        tableBody.innerHTML = `
-            <tr>
-                <td colspan="9" class="text-center text-danger py-4">
-                    Unable to load student records. Please refresh the page.
-                </td>
-            </tr>
-        `;
+        if (tableBody) {
+
+            tableBody.innerHTML = `
+
+                <tr>
+
+                    <td colspan="9" class="text-center text-danger py-4">
+
+                        Unable to load student records. Please refresh the page.
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }
+
+        console.error('Recent admissions loading error:', error);
 
         showToast(
             friendlyError(error, 'Unable to load student records.'),
             'danger'
         );
+
     }
+
 }
 
 function renderStudentTable(students) {
