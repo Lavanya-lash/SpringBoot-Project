@@ -1,8 +1,7 @@
 ﻿
 // =====================================================
-// HOSTEL MANAGEMENT SYSTEM - UPDATED APP.JS
-// Fixed 100-room dropdown + student management
-// Improved report card and text visibility
+// HOSTEL MANAGEMENT SYSTEM - PREMIUM APP.JS
+// Premium navy-blue theme + complete HMS functionality
 // =====================================================
 
 const API = '/api/v1/hostel-students';
@@ -19,6 +18,384 @@ let formIsDirty = false;
 let formInitiallyLoaded = false;
 let roomDropdownRequestId = 0;
 let registeredRooms = [];
+
+// =====================================================
+// PREMIUM GLOBAL WEBSITE THEME
+// =====================================================
+
+function applyPremiumTheme() {
+    if (document.getElementById('hmsPremiumTheme')) return;
+
+    const style = document.createElement('style');
+    style.id = 'hmsPremiumTheme';
+
+    style.textContent = `
+        :root {
+            --hms-navy: #163A5F;
+            --hms-navy-dark: #102C49;
+            --hms-blue: #285B89;
+            --hms-blue-light: #EAF2F9;
+            --hms-bg: #F4F7FB;
+            --hms-white: #FFFFFF;
+            --hms-text: #24364B;
+            --hms-muted: #64748B;
+            --hms-border: #E1E8F0;
+            --hms-green: #16804A;
+            --hms-red: #B42318;
+            --hms-radius: 14px;
+            --hms-shadow: 0 5px 20px rgba(22, 58, 95, .07);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--hms-bg) !important;
+            color: var(--hms-text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* MAIN CONTENT */
+
+        #content,
+        .main-content,
+        .content,
+        .page-content {
+            color: var(--hms-text);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar,
+        #sidebar,
+        .app-sidebar,
+        aside.sidebar {
+            background: linear-gradient(
+                180deg,
+                var(--hms-navy-dark) 0%,
+                var(--hms-navy) 100%
+            ) !important;
+            color: #FFFFFF !important;
+            box-shadow: 4px 0 18px rgba(16, 44, 73, .12);
+        }
+
+        .sidebar *,
+        #sidebar *,
+        .app-sidebar * {
+            color: inherit;
+        }
+
+        .sidebar a,
+        #sidebar a,
+        .app-sidebar a {
+            color: #DCE8F4 !important;
+            border-radius: 9px;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .sidebar a:hover,
+        #sidebar a:hover,
+        .app-sidebar a:hover {
+            background: rgba(255,255,255,.12) !important;
+            color: #FFFFFF !important;
+        }
+
+        .sidebar a.active,
+        #sidebar a.active,
+        .app-sidebar a.active {
+            background: rgba(255,255,255,.16) !important;
+            color: #FFFFFF !important;
+            font-weight: 600;
+        }
+
+        .sidebar h1,
+        .sidebar h2,
+        .sidebar h3,
+        .sidebar h4,
+        .sidebar h5,
+        .sidebar h6,
+        #sidebar h1,
+        #sidebar h2,
+        #sidebar h3,
+        #sidebar h4,
+        #sidebar h5,
+        #sidebar h6 {
+            color: #FFFFFF !important;
+        }
+
+        /* PAGE HEADINGS */
+
+        h1, h2, h3, h4, h5, h6 {
+            color: var(--hms-navy-dark);
+            letter-spacing: -.2px;
+        }
+
+        .page-title,
+        .section-title {
+            color: var(--hms-navy) !important;
+            font-weight: 700;
+        }
+
+        /* CARDS */
+
+        .card {
+            border: 1px solid var(--hms-border);
+            border-radius: var(--hms-radius);
+            background: #FFFFFF;
+            box-shadow: var(--hms-shadow);
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+
+        .card-header {
+            background: #FFFFFF;
+            color: var(--hms-navy);
+            border-bottom: 1px solid var(--hms-border);
+            font-weight: 700;
+        }
+
+        .card-body {
+            color: var(--hms-text);
+        }
+
+        /* STAT CARDS */
+
+        .stat-card,
+        .dashboard-card,
+        .summary-card {
+            border-radius: 14px;
+            border: 1px solid var(--hms-border);
+            background: #FFFFFF;
+            box-shadow: var(--hms-shadow);
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 8px 15px;
+            transition: all .2s ease;
+        }
+
+        .btn-primary {
+            background: var(--hms-navy) !important;
+            border-color: var(--hms-navy) !important;
+            color: #FFFFFF !important;
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background: var(--hms-navy-dark) !important;
+            border-color: var(--hms-navy-dark) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 12px rgba(22,58,95,.2);
+        }
+
+        .btn-outline-primary {
+            color: var(--hms-navy) !important;
+            border-color: var(--hms-navy) !important;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--hms-navy) !important;
+            color: #FFFFFF !important;
+        }
+
+        .btn-light {
+            border-color: var(--hms-border) !important;
+            color: var(--hms-navy) !important;
+        }
+
+        /* FORMS */
+
+        .form-control,
+        .form-select,
+        input.form-control,
+        select.form-select,
+        textarea.form-control {
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            min-height: 42px;
+            background-color: #FFFFFF;
+            color: #24364B;
+            box-shadow: none;
+        }
+
+        .form-control:focus,
+        .form-select:focus,
+        textarea.form-control:focus {
+            border-color: #477DAA;
+            box-shadow: 0 0 0 3px rgba(40,91,137,.12);
+        }
+
+        .form-label,
+        label {
+            color: #334B63;
+            font-weight: 600;
+        }
+
+        .form-text,
+        .text-muted,
+        small.text-muted {
+            color: #64748B !important;
+        }
+
+        /* TABLES */
+
+        .table {
+            color: var(--hms-text);
+            border-color: var(--hms-border);
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background: var(--hms-navy) !important;
+            color: #FFFFFF !important;
+            border-color: #315578 !important;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 13px 12px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            color: #334155;
+            padding: 12px;
+            border-color: #E8EDF3;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background: #F8FAFC;
+        }
+
+        .table-hover tbody tr:hover {
+            background: #EDF4FA !important;
+        }
+
+        /* BADGES */
+
+        .badge {
+            border-radius: 6px;
+            font-weight: 600;
+            padding: 6px 9px;
+        }
+
+        /* MODALS */
+
+        .modal-content {
+            border: 1px solid var(--hms-border);
+            border-radius: 15px;
+            box-shadow: 0 15px 45px rgba(15, 35, 60, .18);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--hms-border);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--hms-border);
+        }
+
+        /* DROPDOWNS */
+
+        .dropdown-menu {
+            border: 1px solid var(--hms-border);
+            border-radius: 10px;
+            box-shadow: var(--hms-shadow);
+            padding: 7px;
+        }
+
+        .dropdown-item {
+            border-radius: 6px;
+            padding: 9px 12px;
+            color: var(--hms-text);
+        }
+
+        .dropdown-item:hover {
+            background: var(--hms-blue-light);
+            color: var(--hms-navy);
+        }
+
+        /* REPORTS */
+
+        #reportBox {
+            color: var(--hms-text);
+        }
+
+        #reportBox .table thead th {
+            background: var(--hms-navy) !important;
+            color: #FFFFFF !important;
+        }
+
+        /* QUICK ACTIONS */
+
+        #dashboardQuickActions a.card {
+            text-decoration: none;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        #dashboardQuickActions a.card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(22,58,95,.12);
+        }
+
+        /* TOAST */
+
+        .toast {
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(15,35,60,.13);
+        }
+
+        /* IMAGES */
+
+        #dashboardHostelImage {
+            border-radius: 14px;
+            object-fit: cover;
+        }
+
+        /* SCROLLBAR */
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #EDF1F6;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #A9BACB;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7189A1;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 768px) {
+            .card {
+                border-radius: 11px;
+            }
+
+            .btn {
+                padding: 8px 11px;
+            }
+
+            .table thead th,
+            .table tbody td {
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+}
 
 // =====================================================
 // HOSTEL SELECTION
@@ -617,15 +994,26 @@ function renderRevenueChart(collected, pending) {
             labels: ['Fees Collected', 'Pending Fees'],
             datasets: [{
                 data: [collected, pending],
-                backgroundColor: ['#0D9488', '#F59E0B'],
-                borderWidth: 0
+                backgroundColor: ['#16804A', '#D97706'],
+                borderWidth: 3,
+                borderColor: '#FFFFFF',
+                hoverOffset: 5
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            cutout: '68%',
             plugins: {
-                legend: { position: 'bottom' }
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 18,
+                        color: '#334155',
+                        font: { size: 12 }
+                    }
+                }
             }
         }
     });
@@ -650,9 +1038,12 @@ function renderRecentAdmissions(students) {
     }
 
     container.innerHTML = recent.map(student => `
-        <div class="d-flex justify-content-between border-bottom py-2">
+        <div class="d-flex justify-content-between align-items-center
+                    border-bottom py-3">
             <div>
-                <strong>${escapeHTML(student.studentName)}</strong>
+                <strong style="color:#24364B;">
+                    ${escapeHTML(student.studentName)}
+                </strong>
                 <div class="small text-muted">
                     Room ${escapeHTML(student.roomNumber)}
                 </div>
@@ -685,8 +1076,12 @@ function renderDashboardQuickActions() {
             <div class="col-md-4">
                 <a href="/add.html?hostelType=${encodeURIComponent(hostel)}"
                     class="card h-100 text-decoration-none shadow-sm border-0">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <i class="bi bi-person-plus fs-3 text-primary"></i>
+                    <div class="card-body d-flex align-items-center gap-3 p-4">
+                        <div class="rounded-3 p-3"
+                             style="background:#EAF2F9;">
+                            <i class="bi bi-person-plus fs-3"
+                               style="color:#163A5F;"></i>
+                        </div>
                         <div>
                             <h6 class="fw-bold text-dark mb-1">Add Student</h6>
                             <small class="text-muted">Register a new resident</small>
@@ -698,8 +1093,11 @@ function renderDashboardQuickActions() {
             <div class="col-md-4">
                 <a href="/manage.html?hostelType=${encodeURIComponent(hostel)}"
                     class="card h-100 text-decoration-none shadow-sm border-0">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <i class="bi bi-people fs-3 text-success"></i>
+                    <div class="card-body d-flex align-items-center gap-3 p-4">
+                        <div class="rounded-3 p-3"
+                             style="background:#E8F5EE;">
+                            <i class="bi bi-people fs-3 text-success"></i>
+                        </div>
                         <div>
                             <h6 class="fw-bold text-dark mb-1">Manage Students</h6>
                             <small class="text-muted">Manage resident records</small>
@@ -711,8 +1109,11 @@ function renderDashboardQuickActions() {
             <div class="col-md-4">
                 <a href="/reports.html?hostelType=${encodeURIComponent(hostel)}"
                     class="card h-100 text-decoration-none shadow-sm border-0">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <i class="bi bi-file-earmark-pdf fs-3 text-warning"></i>
+                    <div class="card-body d-flex align-items-center gap-3 p-4">
+                        <div class="rounded-3 p-3"
+                             style="background:#FFF4E5;">
+                            <i class="bi bi-file-earmark-pdf fs-3 text-warning"></i>
+                        </div>
                         <div>
                             <h6 class="fw-bold text-dark mb-1">Reports</h6>
                             <small class="text-muted">Generate PDF reports</small>
@@ -724,28 +1125,31 @@ function renderDashboardQuickActions() {
 
         <div class="row g-3 mt-2">
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
                         <small class="text-muted">Rooms in Use</small>
-                        <h4 id="dashboardRooms">—</h4>
+                        <h4 id="dashboardRooms" class="fw-bold mt-2"
+                            style="color:#163A5F;">—</h4>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
                         <small class="text-muted">Available Beds</small>
-                        <h4 id="dashboardBeds">—</h4>
+                        <h4 id="dashboardBeds" class="fw-bold mt-2"
+                            style="color:#16804A;">—</h4>
                     </div>
                 </div>
             </div>
 
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
                         <small class="text-muted">Full Rooms</small>
-                        <h4 id="dashboardFullRooms">—</h4>
+                        <h4 id="dashboardFullRooms" class="fw-bold mt-2"
+                            style="color:#B42318;">—</h4>
                     </div>
                 </div>
             </div>
@@ -1264,7 +1668,7 @@ async function initializeStudentForm() {
 }
 
 // =====================================================
-// MANAGE STUDENTS - CORRECTED 9-COLUMN TABLE
+// MANAGE STUDENTS
 // =====================================================
 
 async function loadStudents() {
@@ -1274,7 +1678,8 @@ async function loadStudents() {
     tableBody.innerHTML = `
         <tr>
             <td colspan="9" class="text-center py-4">
-                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                <div class="spinner-border spinner-border-sm me-2"
+                     style="color:#163A5F;"></div>
                 Loading student records...
             </td>
         </tr>
@@ -1332,7 +1737,7 @@ function renderStudentTable(students) {
                         onchange="toggleRow()">
                 </td>
 
-                <td>#${escapeHTML(id)}</td>
+                <td class="fw-semibold">#${escapeHTML(id)}</td>
 
                 <td class="fw-semibold">
                     ${escapeHTML(student.studentName)}
@@ -1342,15 +1747,17 @@ function renderStudentTable(students) {
 
                 <td>${escapeHTML(student.admissionDate)}</td>
 
-                <td>${formatCurrency(student.totalFees)}</td>
+                <td style="white-space:nowrap;">
+                    ${formatCurrency(student.totalFees)}
+                </td>
 
                 <td class="fw-semibold"
-                    style="color:#15803D !important; white-space:nowrap;">
+                    style="color:#16804A !important; white-space:nowrap;">
                     ${formatCurrency(student.feesPaid)}
                 </td>
 
                 <td class="fw-bold"
-                    style="color:#DC2626 !important; white-space:nowrap;">
+                    style="color:#B42318 !important; white-space:nowrap;">
                     ${formatCurrency(getPendingFees(student))}
                 </td>
 
@@ -1615,14 +2022,11 @@ function getReportDateTime(date = new Date()) {
 }
 
 // =====================================================
-// DISPLAY REPORT - IMPROVED COLOUR VISIBILITY
+// PREMIUM REPORT DISPLAY
 // =====================================================
 
-
 function displayReport(title, students, criteria = '') {
-
     const reportBox = document.getElementById('reportBox');
-
     if (!reportBox) return;
 
     currentReportTitle = title;
@@ -1645,267 +2049,227 @@ function displayReport(title, students, criteria = '') {
     const hostelName = getHostelName();
 
     reportBox.innerHTML = `
+        <div class="card border-0 shadow-sm overflow-hidden"
+             style="background:#FFFFFF;border-radius:15px;">
 
-        <div class="card border-0 shadow-sm p-4"
-             style="background:#FFFFFF; border-radius:12px;">
+            <div class="p-4"
+                 style="background:#163A5F;
+                        border-bottom:4px solid #477DAA;">
 
-            <div class="d-flex justify-content-between align-items-start
-                        flex-wrap gap-3 mb-4">
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-3">
 
-                <div>
-                    <h4 class="fw-bold mb-1"
-                        style="color:#163A5F !important;">
+                    <div>
+                        <h4 class="fw-bold mb-2"
+                            style="color:#FFFFFF !important;">
+                            ${escapeHTML(title)}
+                        </h4>
 
-                        ${escapeHTML(title)}
+                        <p class="mb-0"
+                           style="color:#E2EAF2 !important;">
+                            <i class="bi bi-building me-2"></i>
+                            ${escapeHTML(hostelName)}
+                        </p>
+                    </div>
 
-                    </h4>
+                    <button class="btn btn-light fw-semibold"
+                            type="button"
+                            onclick="exportReportPDF()"
+                            style="color:#163A5F;
+                                   border-radius:8px;
+                                   padding:10px 17px;">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>
+                        Download PDF
+                    </button>
+                </div>
+            </div>
 
-                    <p class="mb-0 fw-semibold"
-                       style="color:#24527A !important;">
+            <div class="p-4">
 
-                        ${escapeHTML(hostelName)}
+                <div class="rounded-3 p-3 mb-4"
+                     style="background:#163A5F;
+                            border-left:5px solid #8CB5D8;">
 
+                    <h6 class="fw-bold mb-2"
+                        style="color:#FFFFFF !important;">
+                        <i class="bi bi-funnel me-2"></i>
+                        Report Criteria
+                    </h6>
+
+                    <p class="mb-0"
+                       style="color:#EAF1F8 !important;
+                              line-height:1.6;">
+                        ${escapeHTML(criteria || 'All available student records.')}
                     </p>
                 </div>
 
-                <button class="btn btn-danger"
-                        type="button"
-                        onclick="exportReportPDF()">
+                <div class="row g-3 mb-4">
 
-                    <i class="bi bi-file-earmark-pdf me-2"></i>
-                    Download PDF
-
-                </button>
-
-            </div>
-
-            <div class="rounded p-3 mb-4"
-                 style="background:#F1F6FB !important;
-                        border:1px solid #D5E3F0 !important;">
-
-                <h6 class="fw-bold mb-2"
-                    style="color:#163A5F !important;">
-
-                    <i class="bi bi-funnel me-2"></i>
-                    Report Criteria
-
-                </h6>
-
-                <p class="mb-0"
-                   style="color:#243B53 !important;">
-
-                    ${escapeHTML(criteria)}
-
-                </p>
-
-            </div>
-
-            <div class="row g-3 mb-4">
-
-                <div class="col-md-3 col-6">
-                    <div class="p-3 rounded h-100"
-                         style="background:#EAF2F8 !important;
-                                border:1px solid #D2E1ED !important;">
-
-                        <small class="d-block mb-2 fw-semibold"
-                               style="color:#243B53 !important;">
-
-                            Matching Students
-
-                        </small>
-
-                        <h4 class="mb-0 fw-bold"
-                            style="color:#163A5F !important;">
-
-                            ${students.length}
-
-                        </h4>
-
+                    <div class="col-xl-3 col-md-6 col-6">
+                        <div class="h-100 p-3 rounded-3"
+                             style="background:#FFFFFF;
+                                    border:1px solid #DCE5EE;
+                                    border-top:4px solid #163A5F;
+                                    box-shadow:0 3px 10px rgba(22,58,95,.07);">
+                            <small class="d-block fw-semibold mb-2"
+                                   style="color:#34495E;">
+                                Matching Students
+                            </small>
+                            <h4 class="fw-bold mb-0"
+                                style="color:#163A5F;">
+                                ${students.length}
+                            </h4>
+                        </div>
                     </div>
-                </div>
 
-                <div class="col-md-3 col-6">
-                    <div class="p-3 rounded h-100"
-                         style="background:#EAF2F8 !important;
-                                border:1px solid #D2E1ED !important;">
-
-                        <small class="d-block mb-2 fw-semibold"
-                               style="color:#243B53 !important;">
-
-                            Total Fees
-
-                        </small>
-
-                        <h5 class="mb-0 fw-bold"
-                            style="color:#163A5F !important;">
-
-                            ${formatCurrency(totalFees)}
-
-                        </h5>
-
-                    </div>
-                </div>
-
-                <div class="col-md-3 col-6">
-                    <div class="p-3 rounded h-100"
-                         style="background:#EAF2F8 !important;
-                                border:1px solid #D2E1ED !important;">
-
-                        <small class="d-block mb-2 fw-semibold"
-                               style="color:#243B53 !important;">
-
-                            Fees Collected
-
-                        </small>
-
-                        <h5 class="mb-0 fw-bold"
-                            style="color:#163A5F !important;">
-
-                            ${formatCurrency(collected)}
-
-                        </h5>
-
-                    </div>
-                </div>
-
-                <div class="col-md-3 col-6">
-                    <div class="p-3 rounded h-100"
-                         style="background:#EAF2F8 !important;
-                                border:1px solid #D2E1ED !important;">
-
-                        <small class="d-block mb-2 fw-semibold"
-                               style="color:#243B53 !important;">
-
-                            Pending Fees
-
-                        </small>
-
-                        <h5 class="mb-0 fw-bold"
-                            style="color:#163A5F !important;">
-
-                            ${formatCurrency(pending)}
-
-                        </h5>
-
-                    </div>
-                </div>
-
-            </div>
-
-            <h6 class="fw-bold mb-3"
-                style="color:#163A5F !important;">
-
-                Student-wise Details
-
-            </h6>
-
-            <div class="table-responsive">
-
-                <table class="table table-hover align-middle">
-
-                    <thead>
-                        <tr style="background:#163A5F !important;">
-
-                            <th style="background:#163A5F !important;
-                                       color:#FFFFFF !important;">
-                                ID
-                            </th>
-
-                            <th style="background:#163A5F !important;
-                                       color:#FFFFFF !important;">
-                                Student Name
-                            </th>
-
-                            <th style="background:#163A5F !important;
-                                       color:#FFFFFF !important;">
-                                Room
-                            </th>
-
-                            <th style="background:#163A5F !important;
-                                       color:#FFFFFF !important;">
+                    <div class="col-xl-3 col-md-6 col-6">
+                        <div class="h-100 p-3 rounded-3"
+                             style="background:#FFFFFF;
+                                    border:1px solid #DCE5EE;
+                                    border-top:4px solid #477DAA;
+                                    box-shadow:0 3px 10px rgba(22,58,95,.07);">
+                            <small class="d-block fw-semibold mb-2"
+                                   style="color:#34495E;">
                                 Total Fees
-                            </th>
+                            </small>
+                            <h5 class="fw-bold mb-0"
+                                style="color:#163A5F;">
+                                ${formatCurrency(totalFees)}
+                            </h5>
+                        </div>
+                    </div>
 
-                            <th style="background:#163A5F !important;
-                                       color:#FFFFFF !important;">
-                                Paid Fees
-                            </th>
+                    <div class="col-xl-3 col-md-6 col-6">
+                        <div class="h-100 p-3 rounded-3"
+                             style="background:#FFFFFF;
+                                    border:1px solid #DCE5EE;
+                                    border-top:4px solid #16804A;
+                                    box-shadow:0 3px 10px rgba(22,58,95,.07);">
+                            <small class="d-block fw-semibold mb-2"
+                                   style="color:#34495E;">
+                                Fees Collected
+                            </small>
+                            <h5 class="fw-bold mb-0"
+                                style="color:#16804A;">
+                                ${formatCurrency(collected)}
+                            </h5>
+                        </div>
+                    </div>
 
-                            <th style="background:#163A5F !important;
-                                       color:#FFFFFF !important;">
+                    <div class="col-xl-3 col-md-6 col-6">
+                        <div class="h-100 p-3 rounded-3"
+                             style="background:#FFFFFF;
+                                    border:1px solid #DCE5EE;
+                                    border-top:4px solid #B42318;
+                                    box-shadow:0 3px 10px rgba(22,58,95,.07);">
+                            <small class="d-block fw-semibold mb-2"
+                                   style="color:#34495E;">
                                 Pending Fees
-                            </th>
+                            </small>
+                            <h5 class="fw-bold mb-0"
+                                style="color:#B42318;">
+                                ${formatCurrency(pending)}
+                            </h5>
+                        </div>
+                    </div>
+                </div>
 
-                        </tr>
-                    </thead>
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3"
+                         style="width:5px;
+                                height:27px;
+                                background:#163A5F;
+                                border-radius:5px;">
+                    </div>
 
-                    <tbody>
+                    <h6 class="fw-bold mb-0"
+                        style="color:#163A5F;">
+                        Student-wise Details
+                    </h6>
+                </div>
 
-                        ${students.map(student => `
+                <div class="table-responsive rounded-3"
+                     style="border:1px solid #DCE5EE;">
 
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead>
                             <tr>
-
-                                <td style="color:#243B53 !important;">
-                                    #${escapeHTML(getStudentId(student))}
-                                </td>
-
-                                <td class="fw-semibold"
-                                    style="color:#163A5F !important;">
-                                    ${escapeHTML(student.studentName)}
-                                </td>
-
-                                <td style="color:#243B53 !important;">
-                                    ${escapeHTML(student.roomNumber)}
-                                </td>
-
-                                <td style="color:#243B53 !important;
-                                           white-space:nowrap;">
-                                    ${formatCurrency(student.totalFees)}
-                                </td>
-
-                                <td class="fw-semibold"
-                                    style="color:#166534 !important;
-                                           white-space:nowrap;">
-                                    ${formatCurrency(student.feesPaid)}
-                                </td>
-
-                                <td class="fw-bold"
-                                    style="color:#B42318 !important;
-                                           white-space:nowrap;">
-                                    ${formatCurrency(getPendingFees(student))}
-                                </td>
-
+                                <th class="py-3 px-3">ID</th>
+                                <th class="py-3">Student Name</th>
+                                <th class="py-3">Room</th>
+                                <th class="py-3">Total Fees</th>
+                                <th class="py-3">Paid Fees</th>
+                                <th class="py-3 px-3">Pending Fees</th>
                             </tr>
+                        </thead>
 
-                        `).join('') || `
+                        <tbody>
+                            ${students.map(student => `
+                                <tr>
+                                    <td class="px-3 fw-semibold"
+                                        style="color:#34495E;">
+                                        #${escapeHTML(getStudentId(student))}
+                                    </td>
 
-                            <tr>
-                                <td colspan="6"
-                                    class="text-center py-4"
-                                    style="color:#34495E !important;">
+                                    <td class="fw-semibold"
+                                        style="color:#243B53;">
+                                        ${escapeHTML(student.studentName)}
+                                    </td>
 
-                                    No matching student records found.
+                                    <td style="color:#34495E;">
+                                        ${escapeHTML(student.roomNumber)}
+                                    </td>
 
-                                </td>
-                            </tr>
+                                    <td style="color:#34495E;white-space:nowrap;">
+                                        ${formatCurrency(student.totalFees)}
+                                    </td>
 
-                        `}
+                                    <td class="fw-semibold"
+                                        style="color:#16804A;white-space:nowrap;">
+                                        ${formatCurrency(student.feesPaid)}
+                                    </td>
 
-                    </tbody>
+                                    <td class="px-3 fw-bold"
+                                        style="color:#B42318;white-space:nowrap;">
+                                        ${formatCurrency(getPendingFees(student))}
+                                    </td>
+                                </tr>
+                            `).join('') || `
+                                <tr>
+                                    <td colspan="6"
+                                        class="text-center py-5"
+                                        style="color:#34495E;">
+                                        <i class="bi bi-inbox fs-2 d-block mb-2"
+                                           style="color:#8296AA;"></i>
+                                        <strong>No matching student records found.</strong>
+                                    </td>
+                                </tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
 
-                </table>
+                <div class="d-flex justify-content-between flex-wrap
+                            gap-2 mt-3 pt-3"
+                     style="border-top:1px solid #E1E8F0;">
+                    <small style="color:#64748B;">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Based on current student records
+                    </small>
+                    <small style="color:#64748B;">
+                        Generated: ${escapeHTML(getReportDateTime(currentReportGeneratedAt))}
+                    </small>
+                </div>
 
             </div>
-
         </div>
-
     `;
 
     reportBox.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
     });
-
 }
 
 // =====================================================
@@ -2111,7 +2475,7 @@ async function exportReportPDF() {
 
         // HEADER
 
-        doc.setFillColor(20, 43, 74);
+        doc.setFillColor(22, 58, 95);
         doc.rect(0, 0, pageWidth, 39, 'F');
 
         doc.setTextColor(255, 255, 255);
@@ -2123,11 +2487,7 @@ async function exportReportPDF() {
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(9);
 
-        addText(
-            'HOSTEL MANAGEMENT SYSTEM',
-            margin,
-            23
-        );
+        addText('HOSTEL MANAGEMENT SYSTEM', margin, 23);
 
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(14);
@@ -2173,14 +2533,13 @@ async function exportReportPDF() {
         addText(`Generated on: ${generatedDate}`, margin, y);
         y += 6;
 
-        addText(
+        const criteriaLines = doc.splitTextToSize(
             `Reporting criteria: ${currentReportCriteria}`,
-            margin,
-            y,
-            { maxWidth: pageWidth - margin * 2 }
+            pageWidth - margin * 2
         );
 
-        y += 13;
+        doc.text(criteriaLines, margin, y);
+        y += criteriaLines.length * 5 + 8;
 
         // SUMMARY CARDS
 
@@ -2189,10 +2548,10 @@ async function exportReportPDF() {
         const cardHeight = 23;
 
         const summary = [
-            ['MATCHING STUDENTS', String(students.length), [239, 246, 255]],
+            ['MATCHING STUDENTS', String(students.length), [234, 242, 249]],
             ['TOTAL FEES', inr(totalFees), [241, 245, 249]],
             ['FEES COLLECTED', inr(collected), [220, 252, 231]],
-            ['PENDING FEES', inr(pending), [255, 237, 213]]
+            ['PENDING FEES', inr(pending), [254, 226, 226]]
         ];
 
         summary.forEach((item, index) => {
@@ -2210,11 +2569,7 @@ async function exportReportPDF() {
             doc.setTextColor(15, 23, 42);
             doc.setFontSize(11);
 
-            addText(
-                item[1],
-                x + 4,
-                y + 16
-            );
+            addText(item[1], x + 4, y + 16);
         });
 
         y += cardHeight + 12;
@@ -2239,7 +2594,7 @@ async function exportReportPDF() {
         ];
 
         function drawTableHeader() {
-            doc.setFillColor(20, 43, 74);
+            doc.setFillColor(22, 58, 95);
             doc.rect(
                 margin,
                 y - 5,
@@ -2415,6 +2770,9 @@ window.deleteSelected = deleteSelected;
 // =====================================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Apply the premium theme on every page using app.js.
+    applyPremiumTheme();
+
     document.title = 'Hostel Management System';
 
     const systemTitle =
