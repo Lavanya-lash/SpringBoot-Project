@@ -3,6 +3,7 @@ package com.hostelmanagement.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
@@ -22,10 +23,18 @@ public class HostelRoom {
     private Integer roomId;
 
     @NotBlank(message = "Hostel type is required")
+    @Pattern(
+        regexp = "^(BOYS|GIRLS)$",
+        message = "Hostel type must be BOYS or GIRLS"
+    )
     @Column(name = "hostel_type", nullable = false)
     private String hostelType;
 
     @NotBlank(message = "Block is required")
+    @Pattern(
+        regexp = "^[A-C]$",
+        message = "Block must be A, B or C"
+    )
     @Column(nullable = false)
     private String block;
 
@@ -33,15 +42,17 @@ public class HostelRoom {
     @Column(nullable = false)
     private Integer floor;
 
-    @NotBlank(message = "Room number is required")
+    // Generated automatically by RoomService
     @Pattern(
-        regexp = "^[A-Z]-[0-9]{3}$",
-        message = "Room number must look like A-101"
+        regexp = "^[A-C]-[0-9]{2,}$",
+        message = "Invalid generated room number"
     )
     @Column(name = "room_number", nullable = false)
     private String roomNumber;
 
-    @Min(value = 1, message = "Capacity must be at least 1")
+    // Every room has exactly 3 beds
+    @Min(value = 3, message = "Room capacity must be 3")
+    @Max(value = 3, message = "Room capacity must be 3")
     @Column(nullable = false)
     private Integer capacity;
 

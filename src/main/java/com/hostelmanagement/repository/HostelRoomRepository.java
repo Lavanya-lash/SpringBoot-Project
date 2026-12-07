@@ -24,4 +24,11 @@ public interface HostelRoomRepository
     );
 
     List<HostelRoom> findByActiveTrue();
+
+    // Find existing rooms in the selected hostel, block and floor
+    List<HostelRoom> findByHostelTypeAndBlockAndFloor(
+            String hostelType,
+            String block,
+            Integer floor
+    );
 }

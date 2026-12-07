@@ -5,10 +5,8 @@ import com.hostelmanagement.dto.HostelStudentDTO;
 import com.hostelmanagement.dto.RoomOccupancyDTO;
 import com.hostelmanagement.exception.BusinessException;
 import com.hostelmanagement.exception.NotFoundException;
-import com.hostelmanagement.model.HostelRoom;
 import com.hostelmanagement.model.HostelStudent;
 import com.hostelmanagement.repository.HostelRepository;
-import com.hostelmanagement.repository.HostelRoomRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -19,21 +17,25 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 public class HostelServiceImpl implements HostelService {
 
+    private static final int ROOM_CAPACITY = 3;
+
+    private static final List<String> BLOCKS =
+            List.of("A", "B", "C", "D");
+
+    private static final List<String> HOSTEL_TYPES =
+            List.of("BOYS", "GIRLS");
+
     private final HostelRepository repo;
-    private final HostelRoomRepository roomRepository;
 
-    public HostelServiceImpl(
-            HostelRepository repo,
-            HostelRoomRepository roomRepository) {
-
+    public HostelServiceImpl(HostelRepository repo) {
         this.repo = repo;
-        this.roomRepository = roomRepository;
     }
 
     // ADD STUDENT
@@ -153,11 +155,9 @@ public class HostelServiceImpl implements HostelService {
     @Override
     public List<HostelStudentDTO> getStudentsByRoom(String roomNo) {
 
-        if (roomNo == null || roomNo.isBlank()) {
-            throw new BusinessException("Room number is required");
-        }
+        String number = normalizeRoomNumber(roomNo);
 
-        return repo.findByRoomNumber(roomNo.trim())
+        return repo.findByRoomNumber(number)
                 .stream()
                 .map(e -> toDTO(
                         e,
@@ -166,59 +166,49 @@ public class HostelServiceImpl implements HostelService {
                 .collect(Collectors.toList());
     }
 
-    // GET ALL ROOM OCCUPANCY DETAILS
+    // GET OCCUPANCY OF ALL 100 ROOMS IN BOTH HOSTELS
     @Override
     public List<RoomOccupancyDTO> getRoomOccupancy() {
 
-        // Get every active room from the room database.
-        // This includes rooms with zero students.
-        List<HostelRoom> rooms = roomRepository.findByActiveTrue();
+        List<RoomOccupancyDTO> occupancyList = new ArrayList<>();
 
-        return rooms.stream()
-                .map(room -> {
+        for (String hostelType : HOSTEL_TYPES) {
+
+            for (String block : BLOCKS) {
+
+                for (int room = 101; room <= 125; room++) {
+
+                    String roomNo = block + "-" + room;
 
                     long occupied =
                             repo.countByHostelTypeAndRoomNumber(
-                                    room.getHostelType(),
-                                    room.getRoomNumber()
+                                    hostelType, roomNo
                             );
 
-                    return new RoomOccupancyDTO(
-                            room.getHostelType(),
-                            room.getRoomNumber(),
-                            occupied,
-                            room.getCapacity()
+                    occupancyList.add(
+                            new RoomOccupancyDTO(
+                                    hostelType,
+                                    roomNo,
+                                    occupied,
+                                    ROOM_CAPACITY
+                            )
                     );
-                })
-                .collect(Collectors.toList());
+                }
+            }
+        }
+
+        return occupancyList;
     }
 
-    // GET OCCUPANCY OF ONE ROOM WITH HOSTEL TYPE
+    // GET OCCUPANCY OF ONE ROOM
     @Override
     public RoomOccupancyDTO getRoomOccupancy(
             String hostelType,
             String roomNo,
             Integer excludeStudentId) {
 
-        if (roomNo == null || roomNo.isBlank()) {
-            throw new BusinessException("Room number is required");
-        }
-
         String type = normalizeHostelType(hostelType);
         String number = normalizeRoomNumber(roomNo);
-
-        HostelRoom room = roomRepository
-                .findByHostelTypeAndRoomNumber(type, number)
-                .orElseThrow(() -> new BusinessException(
-                        "Room " + number + " does not exist in "
-                                + type + " hostel"
-                ));
-
-        if (!room.isActive()) {
-            throw new BusinessException(
-                    "This room is inactive"
-            );
-        }
 
         long occupied;
 
@@ -240,7 +230,7 @@ public class HostelServiceImpl implements HostelService {
                 type,
                 number,
                 occupied,
-                room.getCapacity()
+                ROOM_CAPACITY
         );
     }
 
@@ -250,35 +240,29 @@ public class HostelServiceImpl implements HostelService {
             String roomNo,
             Integer excludeStudentId) {
 
-        if (roomNo == null || roomNo.isBlank()) {
-            throw new BusinessException("Room number is required");
-        }
+        String number = normalizeRoomNumber(roomNo);
 
-        List<HostelRoom> matchingRooms =
-                roomRepository.findByActiveTrue()
-                        .stream()
-                        .filter(room -> room.getRoomNumber()
-                                .equalsIgnoreCase(roomNo.trim()))
+        List<HostelStudent> matchingStudents =
+                repo.findByRoomNumber(number);
+
+        List<String> matchingHostels =
+                matchingStudents.stream()
+                        .map(HostelStudent::getHostelType)
+                        .filter(type -> type != null)
+                        .map(String::toUpperCase)
+                        .distinct()
                         .collect(Collectors.toList());
 
-        if (matchingRooms.isEmpty()) {
+        if (matchingHostels.size() != 1) {
             throw new BusinessException(
-                    "Room not found: " + roomNo
+                    "Please provide hostel type (BOYS or GIRLS) "
+                    + "to check room occupancy."
             );
         }
-
-        if (matchingRooms.size() > 1) {
-            throw new BusinessException(
-                    "Hostel type is required because this room number "
-                            + "exists in multiple hostels"
-            );
-        }
-
-        HostelRoom room = matchingRooms.get(0);
 
         return getRoomOccupancy(
-                room.getHostelType(),
-                room.getRoomNumber(),
+                matchingHostels.get(0),
+                number,
                 excludeStudentId
         );
     }
@@ -288,20 +272,6 @@ public class HostelServiceImpl implements HostelService {
             String hostelType,
             String roomNo,
             Integer excludeStudentId) {
-
-        HostelRoom room = roomRepository
-                .findByHostelTypeAndRoomNumber(hostelType, roomNo)
-                .orElseThrow(() -> new BusinessException(
-                        "Room " + roomNo + " does not exist in "
-                                + hostelType + " hostel. "
-                                + "Please add the room first."
-                ));
-
-        if (!room.isActive()) {
-            throw new BusinessException(
-                    "Cannot assign a student to an inactive room"
-            );
-        }
 
         long occupied;
 
@@ -319,11 +289,12 @@ public class HostelServiceImpl implements HostelService {
                     );
         }
 
-        if (occupied >= room.getCapacity()) {
+        if (occupied >= ROOM_CAPACITY) {
+
             throw new BusinessException(
-                    "Room " + roomNo + " is full. Capacity: "
-                            + room.getCapacity()
-                            + ". Please select another room."
+                    "Room " + roomNo + " is full. "
+                    + "Maximum capacity is 3 students. "
+                    + "Please select another room."
             );
         }
     }
@@ -339,7 +310,7 @@ public class HostelServiceImpl implements HostelService {
 
         String type = hostelType.trim().toUpperCase();
 
-        if (!type.equals("BOYS") && !type.equals("GIRLS")) {
+        if (!HOSTEL_TYPES.contains(type)) {
             throw new BusinessException(
                     "Hostel type must be BOYS or GIRLS"
             );
@@ -348,7 +319,7 @@ public class HostelServiceImpl implements HostelService {
         return type;
     }
 
-    // NORMALIZE ROOM NUMBER
+    // VALIDATE AND NORMALIZE ROOM NUMBER
     private String normalizeRoomNumber(String roomNo) {
 
         if (roomNo == null || roomNo.isBlank()) {
@@ -357,7 +328,25 @@ public class HostelServiceImpl implements HostelService {
             );
         }
 
-        return roomNo.trim().toUpperCase();
+        String number = roomNo.trim().toUpperCase();
+
+        if (!number.matches("^[A-D]-[0-9]{3}$")) {
+            throw new BusinessException(
+                    "Invalid room number. Use A-101 to D-125."
+            );
+        }
+
+        String block = number.substring(0, 1);
+
+        int room = Integer.parseInt(number.substring(2));
+
+        if (!BLOCKS.contains(block) || room < 101 || room > 125) {
+            throw new BusinessException(
+                    "Room number must be between A-101 and D-125."
+            );
+        }
+
+        return number;
     }
 
     // GET STUDENTS BETWEEN ADMISSION DATES
