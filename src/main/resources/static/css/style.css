@@ -705,3 +705,22 @@ input:-webkit-autofill:focus {
     background: #0D9488;
     color: #FFFFFF;
 }
+/* Make success notification text clearly visible */
+.toast,
+.toast .toast-header,
+.toast .toast-body {
+    color: #1e293b !important;
+}
+
+.toast .toast-header {
+    background-color: #f1f5f9 !important;
+}
+
+.toast .toast-body {
+    background-color: #ffffff !important;
+    font-weight: 500;
+}
+
+.toast .btn-close {
+    filter: none !important;
+}
