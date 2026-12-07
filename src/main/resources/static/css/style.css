@@ -723,4 +723,24 @@ input:-webkit-autofill:focus {
 
 .toast .btn-close {
     filter: none !important;
+}/* Fix visibility of collected and pending fee amounts */
+input,
+select,
+textarea,
+.form-control,
+.form-select {
+    color: #212529 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #6c757d !important;
+}
+
+/* Reports financial amount fields */
+#collectedFees,
+#pendingFees,
+.collected-fees,
+.pending-fees {
+    color: #212529 !important;
 }
