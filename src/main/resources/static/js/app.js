@@ -162,19 +162,10 @@ function getStudentId(student) {
 }
 
 function getPendingFees(student) {
-    if (
-        student.pendingFees !== null &&
-        student.pendingFees !== undefined &&
-        student.pendingFees !== ''
-    ) {
-        return Number(student.pendingFees);
-    }
+    const totalFees = Number(student.totalFees || 0);
+    const feesPaid = Number(student.feesPaid || 0);
 
-    return Math.max(
-        0,
-        Number(student.totalFees || 0) -
-        Number(student.feesPaid || 0)
-    );
+    return Math.max(0, totalFees - feesPaid);
 }
 
 function getRoomOccupancy(students) {
@@ -245,8 +236,6 @@ function getFixedRooms() {
     return rooms;
 }
 
-// Retained for compatibility with existing room-management code.
-// The Add Student dropdown uses the fixed 100-room list above.
 async function getRegisteredRooms() {
     return getFixedRooms();
 }
@@ -737,7 +726,7 @@ function renderDashboardQuickActions() {
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <small class="text-muted">Rooms in Use</small>
-                        <h4 id="dashboardRooms">ÔÇö</h4>
+                        <h4 id="dashboardRooms">—</h4>
                     </div>
                 </div>
             </div>
@@ -746,7 +735,7 @@ function renderDashboardQuickActions() {
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <small class="text-muted">Available Beds</small>
-                        <h4 id="dashboardBeds">ÔÇö</h4>
+                        <h4 id="dashboardBeds">—</h4>
                     </div>
                 </div>
             </div>
@@ -755,7 +744,7 @@ function renderDashboardQuickActions() {
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <small class="text-muted">Full Rooms</small>
-                        <h4 id="dashboardFullRooms">ÔÇö</h4>
+                        <h4 id="dashboardFullRooms">—</h4>
                     </div>
                 </div>
             </div>
@@ -804,9 +793,9 @@ async function loadDashboardRoomOccupancy() {
     } catch (error) {
         console.error('Dashboard room occupancy error:', error);
 
-        roomsElement.textContent = 'ÔÇö';
-        bedsElement.textContent = 'ÔÇö';
-        fullElement.textContent = 'ÔÇö';
+        roomsElement.textContent = '—';
+        bedsElement.textContent = '—';
+        fullElement.textContent = '—';
     }
 }
 
@@ -1230,7 +1219,6 @@ async function initializeStudentForm() {
         }
     });
 
-    // Support the existing Cancel button if the page has one.
     const cancelButton =
         document.getElementById('cancelFormBtn');
 
@@ -1257,7 +1245,6 @@ async function initializeStudentForm() {
         });
     }
 
-    // Support the Reset button used by the current Add Student HTML.
     const resetButton =
         document.getElementById('resetStudentForm');
 
@@ -1276,7 +1263,7 @@ async function initializeStudentForm() {
 }
 
 // =====================================================
-// MANAGE STUDENTS
+// MANAGE STUDENTS - CORRECTED 9-COLUMN TABLE
 // =====================================================
 
 async function loadStudents() {
@@ -1285,7 +1272,7 @@ async function loadStudents() {
 
     tableBody.innerHTML = `
         <tr>
-            <td colspan="8" class="text-center py-4">
+            <td colspan="9" class="text-center py-4">
                 <div class="spinner-border spinner-border-sm text-primary me-2"></div>
                 Loading student records...
             </td>
@@ -1301,7 +1288,7 @@ async function loadStudents() {
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center text-danger py-4">
+                <td colspan="9" class="text-center text-danger py-4">
                     Unable to load student records. Please refresh the page.
                 </td>
             </tr>
@@ -1321,7 +1308,7 @@ function renderStudentTable(students) {
     if (!students.length) {
         tableBody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center text-muted py-4">
+                <td colspan="9" class="text-center text-muted py-4">
                     <i class="bi bi-people fs-3 d-block mb-2"></i>
                     No student records found.
                 </td>
@@ -1356,7 +1343,11 @@ function renderStudentTable(students) {
 
                 <td>${formatCurrency(student.totalFees)}</td>
 
-                <td class="text-danger fw-semibold">
+                <td class="text-success fw-semibold">
+                    ${formatCurrency(student.feesPaid)}
+                </td>
+
+                <td class="fw-bold" style="color:#DC2626 !important; white-space:nowrap;">
                     ${formatCurrency(getPendingFees(student))}
                 </td>
 
@@ -1589,11 +1580,6 @@ function exportToCSV() {
 
 // =====================================================
 // REPORTS
-// =====================================================
-
-
-// =====================================================
-// REPORTS - PROFESSIONAL REPORT GENERATION
 // =====================================================
 
 let currentReportCriteria = '';
@@ -2280,6 +2266,7 @@ async function exportReportPDF() {
     }
 }
 
+// =====================================================
 // GLOBAL FUNCTIONS
 // =====================================================
 
