@@ -1618,6 +1618,7 @@ function getReportDateTime(date = new Date()) {
 // DISPLAY REPORT - IMPROVED COLOUR VISIBILITY
 // =====================================================
 
+
 function displayReport(title, students, criteria = '') {
     const reportBox = document.getElementById('reportBox');
     if (!reportBox) return;
@@ -1648,11 +1649,6 @@ function displayReport(title, students, criteria = '') {
                         flex-wrap gap-3 mb-4">
 
                 <div>
-                    <div class="text-uppercase small fw-bold mb-2"
-                         style="color:#0891B2 !important;">
-                        Hostel Management System
-                    </div>
-
                     <h4 class="fw-bold mb-1"
                         style="color:#0F172A !important;">
                         ${escapeHTML(title)}
@@ -1673,12 +1669,9 @@ function displayReport(title, students, criteria = '') {
 
             </div>
 
-            <!-- REPORT CRITERIA -->
-
             <div class="rounded p-3 mb-4"
                  style="background:#1E293B !important;
-                        border:1px solid #334155 !important;
-                        color:#FFFFFF !important;">
+                        border:1px solid #334155 !important;">
 
                 <h6 class="fw-bold mb-2"
                     style="color:#FFFFFF !important;">
@@ -1686,27 +1679,20 @@ function displayReport(title, students, criteria = '') {
                     Report Criteria
                 </h6>
 
-                <p class="mb-2"
+                <p class="mb-0"
                    style="color:#FFFFFF !important;">
                     ${escapeHTML(criteria)}
                 </p>
 
-                <small style="color:#CBD5E1 !important;">
-                    Data source: Current student records for
-                    ${escapeHTML(hostelName)}.
-                </small>
-
             </div>
-
-            <!-- FOUR SUMMARY CARDS -->
 
             <div class="row g-3 mb-4">
 
                 <div class="col-md-3 col-6">
                     <div class="p-3 rounded h-100"
-                         style="background:#E8EAF6 !important;
+                         style="background:#E3F2FD !important;
                                 color:#0F172A !important;
-                                border:1px solid #C7D2FE !important;">
+                                border:1px solid #BBDEFB !important;">
 
                         <small class="d-block mb-2"
                                style="color:#475569 !important;">
@@ -1740,9 +1726,9 @@ function displayReport(title, students, criteria = '') {
 
                 <div class="col-md-3 col-6">
                     <div class="p-3 rounded h-100"
-                         style="background:#E0F2F1 !important;
+                         style="background:#E3F2FD !important;
                                 color:#0F172A !important;
-                                border:1px solid #99F6E4 !important;">
+                                border:1px solid #BBDEFB !important;">
 
                         <small class="d-block mb-2"
                                style="color:#475569 !important;">
@@ -1758,9 +1744,9 @@ function displayReport(title, students, criteria = '') {
 
                 <div class="col-md-3 col-6">
                     <div class="p-3 rounded h-100"
-                         style="background:#FFF7ED !important;
+                         style="background:#E3F2FD !important;
                                 color:#0F172A !important;
-                                border:1px solid #FED7AA !important;">
+                                border:1px solid #BBDEFB !important;">
 
                         <small class="d-block mb-2"
                                style="color:#475569 !important;">
@@ -1775,8 +1761,6 @@ function displayReport(title, students, criteria = '') {
                 </div>
 
             </div>
-
-            <!-- STUDENT DETAILS TABLE -->
 
             <h6 class="fw-bold mb-3"
                 style="color:#0F172A !important;">
@@ -1840,14 +1824,6 @@ function displayReport(title, students, criteria = '') {
                 </table>
             </div>
 
-            <div class="border-top pt-3 mt-3">
-                <small style="color:#64748B !important;">
-                    Financial totals above represent the students
-                    included in this report. Pending fees are calculated
-                    as total fees minus fees paid, using current records.
-                </small>
-            </div>
-
         </div>
     `;
 
@@ -1856,6 +1832,7 @@ function displayReport(title, students, criteria = '') {
         block: 'start'
     });
 }
+
 
 // =====================================================
 // PENDING FEES REPORT
