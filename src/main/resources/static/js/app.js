@@ -1620,7 +1620,9 @@ function getReportDateTime(date = new Date()) {
 
 
 function displayReport(title, students, criteria = '') {
+
     const reportBox = document.getElementById('reportBox');
+
     if (!reportBox) return;
 
     currentReportTitle = title;
@@ -1643,45 +1645,57 @@ function displayReport(title, students, criteria = '') {
     const hostelName = getHostelName();
 
     reportBox.innerHTML = `
-        <div class="card border-0 shadow-sm p-4">
+
+        <div class="card border-0 shadow-sm p-4"
+             style="background:#FFFFFF; border-radius:12px;">
 
             <div class="d-flex justify-content-between align-items-start
                         flex-wrap gap-3 mb-4">
 
                 <div>
                     <h4 class="fw-bold mb-1"
-                        style="color:#0F172A !important;">
+                        style="color:#163A5F !important;">
+
                         ${escapeHTML(title)}
+
                     </h4>
 
-                    <p class="mb-0"
-                       style="color:#475569 !important;">
+                    <p class="mb-0 fw-semibold"
+                       style="color:#24527A !important;">
+
                         ${escapeHTML(hostelName)}
+
                     </p>
                 </div>
 
                 <button class="btn btn-danger"
                         type="button"
                         onclick="exportReportPDF()">
+
                     <i class="bi bi-file-earmark-pdf me-2"></i>
                     Download PDF
+
                 </button>
 
             </div>
 
             <div class="rounded p-3 mb-4"
-                 style="background:#1E293B !important;
-                        border:1px solid #334155 !important;">
+                 style="background:#F1F6FB !important;
+                        border:1px solid #D5E3F0 !important;">
 
                 <h6 class="fw-bold mb-2"
-                    style="color:#FFFFFF !important;">
+                    style="color:#163A5F !important;">
+
                     <i class="bi bi-funnel me-2"></i>
                     Report Criteria
+
                 </h6>
 
                 <p class="mb-0"
-                   style="color:#FFFFFF !important;">
+                   style="color:#243B53 !important;">
+
                     ${escapeHTML(criteria)}
+
                 </p>
 
             </div>
@@ -1690,149 +1704,209 @@ function displayReport(title, students, criteria = '') {
 
                 <div class="col-md-3 col-6">
                     <div class="p-3 rounded h-100"
-                         style="background:#E3F2FD !important;
-                                color:#0F172A !important;
-                                border:1px solid #BBDEFB !important;">
+                         style="background:#EAF2F8 !important;
+                                border:1px solid #D2E1ED !important;">
 
-                        <small class="d-block mb-2"
-                               style="color:#475569 !important;">
+                        <small class="d-block mb-2 fw-semibold"
+                               style="color:#243B53 !important;">
+
                             Matching Students
+
                         </small>
 
                         <h4 class="mb-0 fw-bold"
-                            style="color:#0F172A !important;">
+                            style="color:#163A5F !important;">
+
                             ${students.length}
+
                         </h4>
+
                     </div>
                 </div>
 
                 <div class="col-md-3 col-6">
                     <div class="p-3 rounded h-100"
-                         style="background:#E3F2FD !important;
-                                color:#0F172A !important;
-                                border:1px solid #BBDEFB !important;">
+                         style="background:#EAF2F8 !important;
+                                border:1px solid #D2E1ED !important;">
 
-                        <small class="d-block mb-2"
-                               style="color:#475569 !important;">
+                        <small class="d-block mb-2 fw-semibold"
+                               style="color:#243B53 !important;">
+
                             Total Fees
+
                         </small>
 
                         <h5 class="mb-0 fw-bold"
-                            style="color:#0F172A !important;">
+                            style="color:#163A5F !important;">
+
                             ${formatCurrency(totalFees)}
+
                         </h5>
+
                     </div>
                 </div>
 
                 <div class="col-md-3 col-6">
                     <div class="p-3 rounded h-100"
-                         style="background:#E3F2FD !important;
-                                color:#0F172A !important;
-                                border:1px solid #BBDEFB !important;">
+                         style="background:#EAF2F8 !important;
+                                border:1px solid #D2E1ED !important;">
 
-                        <small class="d-block mb-2"
-                               style="color:#475569 !important;">
+                        <small class="d-block mb-2 fw-semibold"
+                               style="color:#243B53 !important;">
+
                             Fees Collected
+
                         </small>
 
                         <h5 class="mb-0 fw-bold"
-                            style="color:#0F172A !important;">
+                            style="color:#163A5F !important;">
+
                             ${formatCurrency(collected)}
+
                         </h5>
+
                     </div>
                 </div>
 
                 <div class="col-md-3 col-6">
                     <div class="p-3 rounded h-100"
-                         style="background:#E3F2FD !important;
-                                color:#0F172A !important;
-                                border:1px solid #BBDEFB !important;">
+                         style="background:#EAF2F8 !important;
+                                border:1px solid #D2E1ED !important;">
 
-                        <small class="d-block mb-2"
-                               style="color:#475569 !important;">
+                        <small class="d-block mb-2 fw-semibold"
+                               style="color:#243B53 !important;">
+
                             Pending Fees
+
                         </small>
 
                         <h5 class="mb-0 fw-bold"
-                            style="color:#0F172A !important;">
+                            style="color:#163A5F !important;">
+
                             ${formatCurrency(pending)}
+
                         </h5>
+
                     </div>
                 </div>
 
             </div>
 
             <h6 class="fw-bold mb-3"
-                style="color:#0F172A !important;">
+                style="color:#163A5F !important;">
+
                 Student-wise Details
+
             </h6>
 
             <div class="table-responsive">
+
                 <table class="table table-hover align-middle">
 
                     <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Student Name</th>
-                            <th>Room</th>
-                            <th>Total Fees</th>
-                            <th>Paid Fees</th>
-                            <th>Pending Fees</th>
+                        <tr style="background:#163A5F !important;">
+
+                            <th style="background:#163A5F !important;
+                                       color:#FFFFFF !important;">
+                                ID
+                            </th>
+
+                            <th style="background:#163A5F !important;
+                                       color:#FFFFFF !important;">
+                                Student Name
+                            </th>
+
+                            <th style="background:#163A5F !important;
+                                       color:#FFFFFF !important;">
+                                Room
+                            </th>
+
+                            <th style="background:#163A5F !important;
+                                       color:#FFFFFF !important;">
+                                Total Fees
+                            </th>
+
+                            <th style="background:#163A5F !important;
+                                       color:#FFFFFF !important;">
+                                Paid Fees
+                            </th>
+
+                            <th style="background:#163A5F !important;
+                                       color:#FFFFFF !important;">
+                                Pending Fees
+                            </th>
+
                         </tr>
                     </thead>
 
                     <tbody>
+
                         ${students.map(student => `
+
                             <tr>
-                                <td style="color:#334155 !important;">
+
+                                <td style="color:#243B53 !important;">
                                     #${escapeHTML(getStudentId(student))}
                                 </td>
 
-                                <td style="color:#0F172A !important;">
+                                <td class="fw-semibold"
+                                    style="color:#163A5F !important;">
                                     ${escapeHTML(student.studentName)}
                                 </td>
 
-                                <td style="color:#334155 !important;">
+                                <td style="color:#243B53 !important;">
                                     ${escapeHTML(student.roomNumber)}
                                 </td>
 
-                                <td style="color:#334155 !important; white-space:nowrap;">
+                                <td style="color:#243B53 !important;
+                                           white-space:nowrap;">
                                     ${formatCurrency(student.totalFees)}
                                 </td>
 
                                 <td class="fw-semibold"
-                                    style="color:#15803D !important; white-space:nowrap;">
+                                    style="color:#166534 !important;
+                                           white-space:nowrap;">
                                     ${formatCurrency(student.feesPaid)}
                                 </td>
 
                                 <td class="fw-bold"
-                                    style="color:#DC2626 !important; white-space:nowrap;">
+                                    style="color:#B42318 !important;
+                                           white-space:nowrap;">
                                     ${formatCurrency(getPendingFees(student))}
                                 </td>
+
                             </tr>
+
                         `).join('') || `
+
                             <tr>
                                 <td colspan="6"
                                     class="text-center py-4"
-                                    style="color:#64748B !important;">
+                                    style="color:#34495E !important;">
+
                                     No matching student records found.
+
                                 </td>
                             </tr>
+
                         `}
+
                     </tbody>
 
                 </table>
+
             </div>
 
         </div>
+
     `;
 
     reportBox.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
     });
-}
 
+}
 
 // =====================================================
 // PENDING FEES REPORT
