@@ -1,7 +1,7 @@
 
 // =====================================================
 // HOSTEL MANAGEMENT SYSTEM - UPDATED APP.JS
-// Registered room management + student management
+// Fixed 100-room dropdown + student management
 // =====================================================
 
 const API = '/api/v1/hostel-students';
@@ -226,38 +226,34 @@ async function getStudents() {
 }
 
 // =====================================================
-// REGISTERED ROOMS API
+// FIXED ROOM LIST - 100 ROOMS
 // =====================================================
 
-async function getRegisteredRooms() {
-    const hostel = getSelectedHostel();
+function getFixedRooms() {
+    const rooms = [];
 
-    if (!['BOYS', 'GIRLS'].includes(hostel)) {
-        return [];
-    }
+    ['A', 'B', 'C', 'D'].forEach(block => {
+        for (let number = 101; number <= 125; number++) {
+            rooms.push({
+                roomNumber: `${block}-${number}`,
+                capacity: ROOM_CAPACITY,
+                active: true
+            });
+        }
+    });
 
-    const response = await fetch(
-        `${ROOM_API}?hostelType=${encodeURIComponent(hostel)}`
-    );
-
-    if (!response.ok) {
-        throw new Error('Unable to load registered rooms.');
-    }
-
-    const data = await response.json();
-
-    let rooms = [];
-
-    if (Array.isArray(data)) {
-        rooms = data;
-    } else if (Array.isArray(data.content)) {
-        rooms = data.content;
-    } else if (Array.isArray(data.data)) {
-        rooms = data.data;
-    }
-
-    return rooms.filter(room => room.active === true);
+    return rooms;
 }
+
+// Retained for compatibility with existing room-management code.
+// The Add Student dropdown uses the fixed 100-room list above.
+async function getRegisteredRooms() {
+    return getFixedRooms();
+}
+
+// =====================================================
+// API REQUEST
+// =====================================================
 
 async function apiRequest(url, method = 'GET', body = null) {
     const options = {
@@ -770,7 +766,7 @@ function renderDashboardQuickActions() {
 }
 
 // =====================================================
-// DASHBOARD ROOM OCCUPANCY - REGISTERED ROOMS
+// DASHBOARD ROOM OCCUPANCY - 100 FIXED ROOMS
 // =====================================================
 
 async function loadDashboardRoomOccupancy() {
@@ -781,11 +777,8 @@ async function loadDashboardRoomOccupancy() {
     if (!roomsElement || !bedsElement || !fullElement) return;
 
     try {
-        const [rooms, students] = await Promise.all([
-            getRegisteredRooms(),
-            getStudents()
-        ]);
-
+        const students = await getStudents();
+        const rooms = getFixedRooms();
         const occupancy = getRoomOccupancy(students);
 
         let roomsInUse = 0;
@@ -793,11 +786,8 @@ async function loadDashboardRoomOccupancy() {
         let availableBeds = 0;
 
         rooms.forEach(room => {
-            const roomNumber = String(room.roomNumber || '')
-                .trim()
-                .toUpperCase();
-
-            const capacity = Number(room.capacity) || ROOM_CAPACITY;
+            const roomNumber = room.roomNumber;
+            const capacity = ROOM_CAPACITY;
             const occupied = occupancy[roomNumber] || 0;
             const available = Math.max(0, capacity - occupied);
 
@@ -870,7 +860,7 @@ function initializeStudentNameInput() {
 }
 
 // =====================================================
-// ROOM DROPDOWN - REGISTERED ROOMS
+// ROOM DROPDOWN - 100 FIXED ROOMS
 // =====================================================
 
 function ensureRoomDropdown() {
@@ -902,22 +892,20 @@ async function loadRoomDropdown(selectedRoom = '') {
     if (!roomSelect) return;
 
     const requestId = ++roomDropdownRequestId;
-    const selected = String(selectedRoom || '').trim().toUpperCase();
+    const selected = String(selectedRoom || '')
+        .trim()
+        .toUpperCase();
 
     roomSelect.disabled = true;
     roomSelect.innerHTML =
         '<option value="">Loading rooms...</option>';
 
     try {
-        // Load registered rooms and students together.
-        const [rooms, students] = await Promise.all([
-            getRegisteredRooms(),
-            getStudents()
-        ]);
+        const students = await getStudents();
 
-        // Ignore old requests if a newer request has started.
         if (requestId !== roomDropdownRequestId) return;
 
+        const rooms = getFixedRooms();
         registeredRooms = rooms;
 
         const occupancy = getRoomOccupancy(students);
@@ -925,32 +913,15 @@ async function loadRoomDropdown(selectedRoom = '') {
         roomSelect.innerHTML =
             '<option value="">Select Room Number</option>';
 
-        if (!rooms.length) {
-            roomSelect.innerHTML =
-                '<option value="">No rooms registered</option>';
-
-            if (roomHelp) {
-                roomHelp.textContent =
-                    'Please register rooms in Room Management first.';
-            }
-
-            return;
-        }
-
-        let selectedRoomFound = false;
-
         rooms.forEach(room => {
-            const roomNumber = String(room.roomNumber || '')
-                .trim()
-                .toUpperCase();
-
-            if (!roomNumber) return;
-
-            const capacity = Number(room.capacity) || ROOM_CAPACITY;
+            const roomNumber = room.roomNumber;
             const occupied = occupancy[roomNumber] || 0;
-            const availableBeds = Math.max(0, capacity - occupied);
+            const available = Math.max(
+                0,
+                ROOM_CAPACITY - occupied
+            );
 
-            const isFull = availableBeds <= 0;
+            const isFull = available === 0;
             const isCurrentRoom = roomNumber === selected;
 
             const option = document.createElement('option');
@@ -959,21 +930,20 @@ async function loadRoomDropdown(selectedRoom = '') {
 
             option.textContent = isFull
                 ? `${roomNumber} (FULL)`
-                : `${roomNumber} (${availableBeds} beds available)`;
+                : `${roomNumber} (${available} beds available)`;
 
-            // Full rooms cannot be selected for a new admission.
-            // The existing room remains selectable while editing.
             option.disabled = isFull && !isCurrentRoom;
 
             if (isCurrentRoom) {
                 option.selected = true;
-                selectedRoomFound = true;
             }
 
             roomSelect.appendChild(option);
         });
 
-        if (selected && !selectedRoomFound) {
+        if (selected && !rooms.some(room =>
+            room.roomNumber === selected
+        )) {
             const oldRoomOption = document.createElement('option');
             oldRoomOption.value = selected;
             oldRoomOption.textContent = `${selected} (Current room)`;
@@ -983,7 +953,7 @@ async function loadRoomDropdown(selectedRoom = '') {
 
         if (roomHelp) {
             roomHelp.textContent =
-                `${getSelectedHostel()} HOSTEL - Room availability is updated automatically.`;
+                '100 rooms: A-101 to A-125, B-101 to B-125, C-101 to C-125 and D-101 to D-125. Each room has 3 beds.';
         }
 
     } catch (error) {
@@ -996,11 +966,11 @@ async function loadRoomDropdown(selectedRoom = '') {
 
         if (roomHelp) {
             roomHelp.textContent =
-                'Unable to load rooms. Please refresh the page.';
+                'Unable to load room availability. Please refresh the page.';
         }
 
         showToast(
-            friendlyError(error, 'Unable to load registered rooms.'),
+            friendlyError(error, 'Unable to load student records for room availability.'),
             'danger'
         );
 
@@ -1016,6 +986,10 @@ async function loadRoomDropdown(selectedRoom = '') {
 // =====================================================
 
 function getFormValues() {
+    const totalFeesInput =
+        document.getElementById('sFees') ||
+        document.getElementById('sTotal');
+
     return {
         studentName:
             document.getElementById('sName')?.value.trim() || '',
@@ -1029,7 +1003,7 @@ function getFormValues() {
             document.getElementById('sDate')?.value || '',
 
         totalFees:
-            Number(document.getElementById('sTotal')?.value || 0),
+            Number(totalFeesInput?.value || 0),
 
         feesPaid:
             Number(document.getElementById('sPaid')?.value || 0)
@@ -1055,7 +1029,7 @@ function validateStudent(student) {
     );
 
     if (!roomExists) {
-        return 'Please select a registered room.';
+        return 'Please select a valid room number.';
     }
 
     if (!student.admissionDate) {
@@ -1095,6 +1069,18 @@ async function initializeStudentForm() {
     const params = new URLSearchParams(window.location.search);
     editingStudentId = params.get('id');
 
+    const submitButton =
+        document.getElementById('submitStudentBtn') ||
+        document.getElementById('submitBtn');
+
+    const totalFeesInput =
+        document.getElementById('sFees') ||
+        document.getElementById('sTotal');
+
+    const formHeading =
+        document.getElementById('formHeader') ||
+        document.querySelector('.form-card-header h5');
+
     if (editingStudentId) {
         try {
             const student =
@@ -1114,28 +1100,25 @@ async function initializeStudentForm() {
             document.getElementById('sName').value =
                 student.studentName || '';
 
-            // Load registered rooms and preserve the student's current room.
             await loadRoomDropdown(student.roomNumber || '');
 
             document.getElementById('sDate').value =
                 String(student.admissionDate || '').slice(0, 10);
 
-            document.getElementById('sTotal').value =
-                student.totalFees ?? 0;
+            if (totalFeesInput) {
+                totalFeesInput.value = student.totalFees ?? 0;
+            }
 
             document.getElementById('sPaid').value =
                 student.feesPaid ?? 0;
 
-            const header = document.getElementById('formHeader');
-            const button = document.getElementById('submitBtn');
-
-            if (header) {
-                header.innerHTML =
+            if (formHeading) {
+                formHeading.innerHTML =
                     '<i class="bi bi-pencil-square me-2"></i>Update Student Details';
             }
 
-            if (button) {
-                button.innerHTML =
+            if (submitButton) {
+                submitButton.innerHTML =
                     '<i class="bi bi-check-circle me-1"></i>Update Student';
             }
 
@@ -1174,7 +1157,6 @@ async function initializeStudentForm() {
             return;
         }
 
-        const submitButton = document.getElementById('submitBtn');
         const originalText = submitButton?.innerHTML;
 
         if (submitButton) {
@@ -1225,7 +1207,6 @@ async function initializeStudentForm() {
                 form.classList.remove('was-validated');
                 formIsDirty = false;
 
-                // Refresh availability immediately after admission.
                 await loadRoomDropdown();
             }
 
@@ -1240,6 +1221,7 @@ async function initializeStudentForm() {
         } finally {
             if (submitButton) {
                 submitButton.disabled = false;
+
                 submitButton.innerHTML = originalText ||
                     (editingStudentId
                         ? '<i class="bi bi-check-circle me-1"></i>Update Student'
@@ -1248,7 +1230,9 @@ async function initializeStudentForm() {
         }
     });
 
-    const cancelButton = document.getElementById('cancelFormBtn');
+    // Support the existing Cancel button if the page has one.
+    const cancelButton =
+        document.getElementById('cancelFormBtn');
 
     if (cancelButton) {
         cancelButton.addEventListener('click', async event => {
@@ -1268,9 +1252,25 @@ async function initializeStudentForm() {
 
             formIsDirty = false;
 
-            showToast('Student form cancelled.', 'info');
+            window.location.href =
+                `/manage.html?hostelType=${getSelectedHostel()}`;
+        });
+    }
 
-            window.location.href = '/index.html';
+    // Support the Reset button used by the current Add Student HTML.
+    const resetButton =
+        document.getElementById('resetStudentForm');
+
+    if (resetButton) {
+        resetButton.addEventListener('click', () => {
+            setTimeout(() => {
+                formIsDirty = false;
+                form.classList.remove('was-validated');
+
+                if (!editingStudentId) {
+                    loadRoomDropdown();
+                }
+            }, 0);
         });
     }
 }
