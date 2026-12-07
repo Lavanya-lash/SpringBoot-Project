@@ -1,6 +1,6 @@
 
 // =====================================================
-// HOSTEL MANAGEMENT SYSTEM - COMPLETE APP.JS
+// HOSTEL MANAGEMENT SYSTEM - COMPLETE UPDATED APP.JS
 // =====================================================
 
 const API = '/api/v1/hostel-students';
@@ -114,7 +114,6 @@ function initializeHostelPage() {
         document.getElementById('dashboardHostelImage');
 
     if (sidebarName) sidebarName.textContent = hostelName;
-
     if (heading) heading.textContent = hostelName + ' Dashboard';
 
     if (subheading) {
@@ -123,7 +122,6 @@ function initializeHostelPage() {
     }
 
     if (welcome) welcome.textContent = 'Welcome to ' + hostelName;
-
     if (image) image.src = hostelImage;
 
     updateHostelNavigation();
@@ -320,7 +318,7 @@ function friendlyError(error, fallback) {
 }
 
 // =====================================================
-// TOAST NOTIFICATIONS
+// PROFESSIONAL TOAST NOTIFICATIONS
 // =====================================================
 
 function showToast(message, type = 'success') {
@@ -330,8 +328,9 @@ function showToast(message, type = 'success') {
         container = document.createElement('div');
         container.id = 'toastContainer';
         container.className =
-            'toast-container position-fixed bottom-0 end-0 p-3';
+            'toast-container position-fixed top-0 end-0 p-3';
         container.style.zIndex = '1200';
+        container.style.maxWidth = '380px';
         document.body.appendChild(container);
     }
 
@@ -339,98 +338,208 @@ function showToast(message, type = 'success') {
         success: {
             title: 'Success',
             icon: 'bi-check-circle-fill',
-            color: 'text-success'
+            color: '#198754',
+            background: '#eaf7ef'
         },
         danger: {
-            title: 'Something went wrong',
+            title: 'Error',
             icon: 'bi-exclamation-circle-fill',
-            color: 'text-danger'
+            color: '#dc3545',
+            background: '#fff0f0'
         },
         warning: {
-            title: 'Attention required',
+            title: 'Attention',
             icon: 'bi-exclamation-triangle-fill',
-            color: 'text-warning'
+            color: '#d97706',
+            background: '#fff7e6'
         },
         info: {
             title: 'Information',
             icon: 'bi-info-circle-fill',
-            color: 'text-primary'
+            color: '#0d6efd',
+            background: '#eef5ff'
         }
     };
 
     const config = configurations[type] || configurations.info;
     const toast = document.createElement('div');
 
-    toast.className = 'toast border-0 shadow mb-2';
+    toast.className = 'toast border-0 shadow-lg mb-2';
     toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+    toast.setAttribute('aria-atomic', 'true');
 
-    toast.innerHTML = `
-        <div class="toast-header">
-            <i class="bi ${config.icon} ${config.color} me-2"></i>
-            <strong class="me-auto">${config.title}</strong>
-            <small class="text-muted">Just now</small>
-            <button type="button"
-                class="btn-close"
-                data-bs-dismiss="toast"
-                aria-label="Close"></button>
-        </div>
-        <div class="toast-body"></div>
-    `;
+    toast.style.borderRadius = '12px';
+    toast.style.overflow = 'hidden';
+    toast.style.borderLeft = `4px solid ${config.color}`;
 
-    toast.querySelector('.toast-body').textContent = String(message);
+    const header = document.createElement('div');
+    header.className = 'toast-header border-0';
+    header.style.background = config.background;
+    header.style.padding = '12px 14px';
+
+    const icon = document.createElement('i');
+    icon.className = `bi ${config.icon} me-2`;
+    icon.style.color = config.color;
+
+    const heading = document.createElement('strong');
+    heading.className = 'me-auto';
+    heading.textContent = config.title;
+
+    const time = document.createElement('small');
+    time.className = 'text-muted';
+    time.textContent = 'Just now';
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'btn-close ms-2';
+    closeButton.setAttribute('data-bs-dismiss', 'toast');
+    closeButton.setAttribute('aria-label', 'Close');
+
+    header.append(icon, heading, time, closeButton);
+
+    const body = document.createElement('div');
+    body.className = 'toast-body';
+    body.style.padding = '14px';
+    body.style.fontSize = '14px';
+    body.textContent = String(message);
+
+    toast.append(header, body);
     container.appendChild(toast);
 
     if (window.bootstrap?.Toast) {
         const instance = new bootstrap.Toast(toast, {
             animation: true,
             autohide: true,
-            delay: 4500
+            delay: 4000
         });
 
         toast.addEventListener('hidden.bs.toast', () => toast.remove());
         instance.show();
     } else {
         toast.classList.add('show');
-        setTimeout(() => toast.remove(), 4500);
+        setTimeout(() => toast.remove(), 4000);
     }
 }
 
 // =====================================================
-// CONFIRMATION MODAL
+// PROFESSIONAL CONFIRMATION MODAL
 // =====================================================
 
 function confirmAction({
     title = 'Confirm Action',
     message = 'Are you sure you want to continue?',
-    buttonText = 'Yes, Proceed',
+    buttonText = 'Confirm',
     buttonClass = 'btn-primary'
 }) {
     return new Promise(resolve => {
-        const modalElement = document.getElementById('confirmModal');
-        const titleElement = document.getElementById('confirmTitle');
-        const messageElement = document.getElementById('confirmMessage');
-        const confirmButton = document.getElementById('confirmBtn');
 
-        if (
-            !modalElement ||
-            !titleElement ||
-            !messageElement ||
-            !confirmButton ||
-            !window.bootstrap?.Modal
-        ) {
+        let modalElement =
+            document.getElementById('hmsConfirmModal');
+
+        // Create modal automatically if it does not exist
+        if (!modalElement) {
+            modalElement = document.createElement('div');
+
+            modalElement.id = 'hmsConfirmModal';
+            modalElement.className = 'modal fade';
+            modalElement.tabIndex = -1;
+            modalElement.setAttribute('aria-hidden', 'true');
+
+            modalElement.innerHTML = `
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg"
+                         style="border-radius:16px;">
+
+                        <div class="modal-body text-center p-4">
+
+                            <div id="hmsConfirmIcon"
+                                 class="mx-auto mb-3 rounded-circle
+                                        d-flex align-items-center
+                                        justify-content-center"
+                                 style="width:64px;height:64px;
+                                        background:#eff6ff;">
+
+                                <i class="bi bi-question-circle-fill
+                                          text-primary fs-2"></i>
+                            </div>
+
+                            <h5 id="hmsConfirmTitle"
+                                class="fw-bold mb-2">
+                                Confirm Action
+                            </h5>
+
+                            <p id="hmsConfirmMessage"
+                               class="text-muted mb-4">
+                                Are you sure you want to continue?
+                            </p>
+
+                            <div class="d-flex justify-content-center gap-2">
+
+                                <button type="button"
+                                        class="btn btn-light border px-4"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <button type="button"
+                                        id="hmsConfirmButton"
+                                        class="btn btn-primary px-4">
+                                    Confirm
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modalElement);
+        }
+
+        if (!window.bootstrap?.Modal) {
             resolve(window.confirm(message));
             return;
         }
 
+        const titleElement =
+            document.getElementById('hmsConfirmTitle');
+
+        const messageElement =
+            document.getElementById('hmsConfirmMessage');
+
+        const confirmButton =
+            document.getElementById('hmsConfirmButton');
+
+        const iconElement =
+            document.getElementById('hmsConfirmIcon');
+
         titleElement.textContent = title;
         messageElement.textContent = message;
+
         confirmButton.textContent = buttonText;
-        confirmButton.className = `btn ${buttonClass}`;
+        confirmButton.className =
+            `btn ${buttonClass} px-4`;
+
+        if (buttonClass.includes('danger')) {
+            iconElement.style.background = '#fef2f2';
+            iconElement.innerHTML = `
+                <i class="bi bi-exclamation-triangle-fill
+                          text-danger fs-2"></i>
+            `;
+        } else {
+            iconElement.style.background = '#eff6ff';
+            iconElement.innerHTML = `
+                <i class="bi bi-question-circle-fill
+                          text-primary fs-2"></i>
+            `;
+        }
 
         const modal =
             bootstrap.Modal.getOrCreateInstance(modalElement);
 
-        let result = false;
+        let confirmed = false;
+        let completed = false;
 
         const cleanup = () => {
             confirmButton.removeEventListener('click', onConfirm);
@@ -438,22 +547,24 @@ function confirmAction({
         };
 
         const onConfirm = () => {
-            result = true;
-            cleanup();
+            confirmed = true;
             modal.hide();
-            resolve(true);
         };
 
         const onHide = () => {
+            if (completed) return;
+
+            completed = true;
             cleanup();
-            resolve(result);
+            resolve(confirmed);
         };
 
         confirmButton.addEventListener('click', onConfirm);
 
-        modalElement.addEventListener('hidden.bs.modal', onHide, {
-            once: true
-        });
+        modalElement.addEventListener(
+            'hidden.bs.modal',
+            onHide
+        );
 
         modal.show();
     });
@@ -953,6 +1064,10 @@ async function initializeStudentForm() {
         if (formInitiallyLoaded) formIsDirty = true;
     });
 
+    form.addEventListener('change', () => {
+        if (formInitiallyLoaded) formIsDirty = true;
+    });
+
     formInitiallyLoaded = true;
     formIsDirty = false;
 
@@ -994,12 +1109,12 @@ async function initializeStudentForm() {
                     student
                 );
 
+                formIsDirty = false;
+
                 showToast(
                     'Student details have been updated successfully.',
                     'success'
                 );
-
-                formIsDirty = false;
 
                 setTimeout(() => {
                     window.location.href =
@@ -1046,11 +1161,12 @@ async function initializeStudentForm() {
         cancelButton.addEventListener('click', async event => {
             event.preventDefault();
 
+            // Ask for confirmation only when there are unsaved changes
             if (formIsDirty) {
                 const confirmed = await confirmAction({
-                    title: 'Discard Changes?',
+                    title: 'Discard Your Changes?',
                     message:
-                        'You have unsaved changes. Are you sure you want to leave this page and discard them?',
+                        'You have unsaved changes. Are you sure you want to discard them and leave this page?',
                     buttonText: 'Discard Changes',
                     buttonClass: 'btn-danger'
                 });
@@ -1058,7 +1174,15 @@ async function initializeStudentForm() {
                 if (!confirmed) return;
             }
 
-            window.location.href = '/index.html';
+            formIsDirty = false;
+
+            showToast(
+                'Student form cancelled.',
+                'info'
+            );
+
+            window.location.href =
+                `/index.html`;
         });
     }
 }
