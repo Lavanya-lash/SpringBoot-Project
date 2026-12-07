@@ -2905,3 +2905,52 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 setInterval(updateClock, 1000);
+
+function renderRecentAdmissions(students) {
+
+    const container = document.getElementById('activityFeed');
+
+    if (!container) return;
+
+    const recent = [...(students || [])]
+        .sort((a, b) =>
+            String(b.admissionDate || '').localeCompare(
+                String(a.admissionDate || '')
+            )
+        )
+        .slice(0, 5);
+
+    if (!recent.length) {
+
+        container.innerHTML =
+            '<p class="text-muted">No recent admissions.</p>';
+
+        return;
+    }
+
+    container.innerHTML = recent.map(student => `
+
+        <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+
+            <div>
+
+                <strong style="color:#F8FAFC;">
+                    ${escapeHTML(student.studentName || '')}
+                </strong>
+
+                <div class="small" style="color:#AAB8CA;">
+                    Room ${escapeHTML(student.roomNumber || '')}
+                </div>
+
+            </div>
+
+            <small style="color:#AAB8CA;">
+                ${escapeHTML(student.admissionDate || '')}
+            </small>
+
+        </div>
+
+    `).join('');
+
+}
+
