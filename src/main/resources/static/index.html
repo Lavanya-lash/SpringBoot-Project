@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HMS | Hostel Management System</title>
+    <title>Hostel Administration Portal</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/style.css?v=1013" rel="stylesheet">
+    <link href="/css/style.css?v=1014" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -31,116 +31,147 @@
             font-family: Inter, Arial, sans-serif;
         }
 
-        /* HOSTEL SELECTION */
+        /* =========================================
+           PROFESSIONAL HOSTEL SELECTION
+        ========================================= */
 
         #hostelSelection {
             min-height: 100vh;
-            padding: 35px 18px;
+            padding: 55px 22px;
             display: none;
             align-items: center;
             justify-content: center;
             background:
-                radial-gradient(circle at top right, #1E3A4C 0%, transparent 40%),
-                linear-gradient(135deg, #0B1120, #111827);
+                radial-gradient(
+                    ellipse at 50% 0%,
+                    rgba(35, 83, 105, 0.32),
+                    transparent 55%
+                ),
+                linear-gradient(
+                    145deg,
+                    #0b1220 0%,
+                    #111c2d 55%,
+                    #101827 100%
+                );
         }
 
         .selection-container {
             width: 100%;
-            max-width: 950px;
+            max-width: 1040px;
             text-align: center;
         }
 
-        .selection-logo {
-            width: 65px;
-            height: 65px;
-            display: grid;
-            place-items: center;
-            margin: 0 auto 15px;
-            border-radius: 17px;
-            background: #0D9488;
-            color: white;
-            font-size: 30px;
-            box-shadow: 0 8px 25px rgba(13,148,136,.25);
+        .selection-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #75d5c8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .selection-eyebrow::before,
+        .selection-eyebrow::after {
+            content: "";
+            width: 25px;
+            height: 1px;
+            background: #438d8b;
         }
 
         .selection-title {
-            font-size: clamp(28px, 4vw, 36px);
-            font-weight: 800;
-            letter-spacing: -0.7px;
-            color: #F9FAFB;
-            margin: 12px 0 8px;
-        }
-
-        .selection-eyebrow {
-            display: inline-block;
-            color: #5EEAD4;
-            font-size: 11px;
+            font-size: clamp(30px, 4vw, 43px);
             font-weight: 700;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 5px;
+            letter-spacing: -1.2px;
+            color: #f8fafc;
+            margin: 0 0 12px;
         }
 
         .selection-subtitle {
-            color: #CBD5E1;
+            color: #aab8ca;
             font-size: 15px;
-            line-height: 1.7;
-            margin-bottom: 35px;
+            line-height: 1.8;
+            max-width: 570px;
+            margin: 0 auto 42px;
         }
 
         .hostel-option {
-            background: #161F2E;
-            border: 1px solid #303C4D;
-            border-radius: 18px;
+            background: linear-gradient(145deg, #1b293b, #151f2e);
+            border: 1px solid #344256;
+            border-radius: 16px;
             overflow: hidden;
             height: 100%;
             cursor: pointer;
-            transition: .25s;
-            box-shadow: 0 5px 25px rgba(0,0,0,.25);
+            transition:
+                transform .25s ease,
+                border-color .25s ease,
+                box-shadow .25s ease;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, .24);
+            text-align: left;
         }
 
         .hostel-option:hover {
-            transform: translateY(-6px);
-            border-color: #0D9488;
-            box-shadow: 0 12px 30px rgba(13,148,136,.15);
+            transform: translateY(-7px);
+            border-color: #48b8aa;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, .35);
         }
 
         .hostel-option img {
+            display: block;
             width: 100%;
-            height: 270px;
+            height: 275px;
             object-fit: cover;
+            transition: transform .4s ease;
+        }
+
+        .hostel-option:hover img {
+            transform: scale(1.025);
         }
 
         .hostel-option-content {
-            padding: 22px;
+            padding: 25px 26px 27px;
         }
 
         .hostel-option h3 {
-            color: #F9FAFB;
-            font-weight: 750;
+            color: #f8fafc;
+            font-size: 23px;
+            font-weight: 700;
+            margin-bottom: 9px;
         }
 
         .hostel-option p {
-            color: #9CA3AF;
+            color: #aab8ca;
             font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 21px;
         }
 
         .choose-btn {
-            background: #0D9488;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            background: #138f83;
+            color: #fff;
+            border: 1px solid #20a99a;
+            border-radius: 7px;
+            padding: 11px 19px;
+            font-size: 14px;
             font-weight: 600;
-            transition: .2s;
+            transition: background .2s ease, transform .2s ease;
         }
 
         .choose-btn:hover {
-            background: #0F766E;
+            background: #0f766e;
             color: white;
+            transform: translateY(-1px);
         }
 
-        /* DASHBOARD */
+        /* =========================================
+           DASHBOARD
+        ========================================= */
 
         #appLayout {
             display: none;
@@ -553,8 +584,20 @@
                 padding: 7px 10px;
             }
 
+            #hostelSelection {
+                padding: 35px 17px;
+            }
+
+            .selection-subtitle {
+                margin-bottom: 28px;
+            }
+
             .hostel-option img {
-                height: 210px;
+                height: 215px;
+            }
+
+            .hostel-option-content {
+                padding: 20px;
             }
         }
     </style>
@@ -562,75 +605,109 @@
 
 <body>
 
-<!-- HOSTEL SELECTION -->
+<!-- =========================================
+     HOSTEL SELECTION
+========================================= -->
 
 <section id="hostelSelection">
-    <div class="selection-container">
 
-        <div class="selection-logo">
-            <i class="bi bi-building"></i>
-        </div>
+    <div class="selection-container">
 
         <div class="selection-eyebrow">
             HOSTEL ADMINISTRATION PORTAL
         </div>
 
         <h1 class="selection-title">
-            Hostel Management System
+            Select Your Hostel
         </h1>
 
         <p class="selection-subtitle">
-            A centralized platform to manage student admissions,
-            hostel records and fee administration.
-            Select a hostel to continue.
+            A centralized workspace for managing student information,
+            room allocation and fee administration.
+            Choose a hostel to access its management dashboard.
         </p>
 
         <div class="row g-4 justify-content-center">
 
+            <!-- BOYS HOSTEL -->
+
             <div class="col-md-6">
+
                 <div class="hostel-option"
                      onclick="selectHostel('BOYS')">
 
                     <img src="/images/boys-hostel.jpg"
-                         alt="Boys Hostel">
+                         alt="Boys Hostel Building">
 
                     <div class="hostel-option-content">
-                        <h3>Boys Hostel</h3>
-                        <p>Manage boys hostel students and fee records.</p>
 
-                        <button class="choose-btn">
-                            Enter Boys Hostel
-                            <i class="bi bi-arrow-right ms-1"></i>
+                        <h3>
+                            <i class="bi bi-building me-2"
+                               style="color:#65c9bc;"></i>
+                            Boys Hostel
+                        </h3>
+
+                        <p>
+                            Manage student admissions, room assignments
+                            and fee records for the boys hostel.
+                        </p>
+
+                        <button type="button" class="choose-btn">
+                            Access Dashboard
+                            <i class="bi bi-arrow-right"></i>
                         </button>
+
                     </div>
+
                 </div>
+
             </div>
 
+
+            <!-- GIRLS HOSTEL -->
+
             <div class="col-md-6">
+
                 <div class="hostel-option"
                      onclick="selectHostel('GIRLS')">
 
                     <img src="/images/girls-hostel.jpg"
-                         alt="Girls Hostel">
+                         alt="Girls Hostel Building">
 
                     <div class="hostel-option-content">
-                        <h3>Girls Hostel</h3>
-                        <p>Manage girls hostel students and fee records.</p>
 
-                        <button class="choose-btn">
-                            Enter Girls Hostel
-                            <i class="bi bi-arrow-right ms-1"></i>
+                        <h3>
+                            <i class="bi bi-building me-2"
+                               style="color:#65c9bc;"></i>
+                            Girls Hostel
+                        </h3>
+
+                        <p>
+                            Manage student admissions, room assignments
+                            and fee records for the girls hostel.
+                        </p>
+
+                        <button type="button" class="choose-btn">
+                            Access Dashboard
+                            <i class="bi bi-arrow-right"></i>
                         </button>
+
                     </div>
+
                 </div>
+
             </div>
 
         </div>
+
     </div>
+
 </section>
 
 
-<!-- DASHBOARD -->
+<!-- =========================================
+     DASHBOARD
+========================================= -->
 
 <div class="app-layout" id="appLayout">
 
@@ -644,12 +721,14 @@
 
             <span>
                 <span class="brand-name d-block">HMS</span>
+
                 <span class="brand-subtitle" id="sidebarHostelName">
                     Hostel Management System
                 </span>
             </span>
 
         </a>
+
 
         <div class="nav-heading">MAIN MENU</div>
 
@@ -677,6 +756,7 @@
 
         </nav>
 
+
         <div class="sidebar-bottom">
 
             <div>
@@ -700,14 +780,20 @@
 
     <main class="main-area" id="content">
 
+        <!-- TOP BAR -->
+
         <header class="topbar">
 
             <div>
-                <h4 id="dashboardHeading">Dashboard</h4>
+
+                <h4 id="dashboardHeading">
+                    Dashboard
+                </h4>
 
                 <small id="dashboardSubheading">
                     Overview of hostel operations
                 </small>
+
             </div>
 
             <div class="admin-label">
@@ -754,14 +840,21 @@
         <div class="section-heading">
 
             <div>
+
                 <h5>Key Statistics</h5>
-                <small>Current hostel management summary</small>
+
+                <small>
+                    Current hostel management summary
+                </small>
+
             </div>
 
         </div>
 
 
         <div class="row g-3 mb-4">
+
+            <!-- TOTAL STUDENTS -->
 
             <div class="col-md-4">
 
@@ -772,9 +865,19 @@
                         <div class="d-flex justify-content-between align-items-center">
 
                             <div>
-                                <div class="stat-label">Total Students</div>
-                                <h2 class="stat-value" id="statStudents">0</h2>
-                                <small class="text-muted">Registered students</small>
+
+                                <div class="stat-label">
+                                    Total Students
+                                </div>
+
+                                <h2 class="stat-value" id="statStudents">
+                                    0
+                                </h2>
+
+                                <small class="text-muted">
+                                    Registered students
+                                </small>
+
                             </div>
 
                             <div class="stat-icon bg-soft-primary">
@@ -790,6 +893,8 @@
             </div>
 
 
+            <!-- FEES COLLECTED -->
+
             <div class="col-md-4">
 
                 <div class="card dashboard-card">
@@ -799,9 +904,19 @@
                         <div class="d-flex justify-content-between align-items-center">
 
                             <div>
-                                <div class="stat-label">Fees Collected</div>
-                                <h2 class="stat-value text-success" id="statCollected">₹0</h2>
-                                <small class="text-muted">Total payments received</small>
+
+                                <div class="stat-label">
+                                    Fees Collected
+                                </div>
+
+                                <h2 class="stat-value text-success" id="statCollected">
+                                    ₹0
+                                </h2>
+
+                                <small class="text-muted">
+                                    Total payments received
+                                </small>
+
                             </div>
 
                             <div class="stat-icon bg-soft-success">
@@ -817,6 +932,8 @@
             </div>
 
 
+            <!-- PENDING DUES -->
+
             <div class="col-md-4">
 
                 <div class="card dashboard-card">
@@ -826,9 +943,19 @@
                         <div class="d-flex justify-content-between align-items-center">
 
                             <div>
-                                <div class="stat-label">Pending Dues</div>
-                                <h2 class="stat-value text-danger" id="statPending">₹0</h2>
-                                <small class="text-muted">Fees yet to be collected</small>
+
+                                <div class="stat-label">
+                                    Pending Dues
+                                </div>
+
+                                <h2 class="stat-value text-danger" id="statPending">
+                                    ₹0
+                                </h2>
+
+                                <small class="text-muted">
+                                    Fees yet to be collected
+                                </small>
+
                             </div>
 
                             <div class="stat-icon bg-soft-danger">
@@ -850,6 +977,8 @@
 
         <div class="row g-3 mb-4">
 
+            <!-- REVENUE CHART -->
+
             <div class="col-lg-6">
 
                 <div class="card section-card">
@@ -870,7 +999,9 @@
                     <div class="card-body">
 
                         <div style="height:280px; position:relative;">
+
                             <canvas id="revenueChart"></canvas>
+
                         </div>
 
                     </div>
@@ -879,6 +1010,8 @@
 
             </div>
 
+
+            <!-- RECENT ADMISSIONS -->
 
             <div class="col-lg-6">
 
@@ -905,6 +1038,7 @@
                                class="btn btn-sm btn-outline-primary">
 
                                 View All
+
                                 <i class="bi bi-arrow-right ms-1"></i>
 
                             </a>
@@ -916,7 +1050,11 @@
                     <div class="card-body">
 
                         <div id="activityFeed">
-                            <p class="text-muted">Loading recent admissions...</p>
+
+                            <p class="text-muted">
+                                Loading recent admissions...
+                            </p>
+
                         </div>
 
                     </div>
@@ -937,14 +1075,18 @@
 </div>
 
 
+<!-- TOAST CONTAINER -->
+
 <div id="toastContainer"
      class="toast-container position-fixed top-0 end-0 p-3"
      style="z-index:1100;">
 </div>
 
 
+<!-- SCRIPTS -->
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/app.js?v=1013"></script>
+<script src="/js/app.js?v=1014"></script>
 
 </body>
 </html>

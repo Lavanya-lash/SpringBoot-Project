@@ -1,9 +1,11 @@
 
 // =====================================================
-// HOSTEL MANAGEMENT SYSTEM - COMPLETE UPDATED APP.JS
+// HOSTEL MANAGEMENT SYSTEM - UPDATED APP.JS
+// Registered room management + student management
 // =====================================================
 
 const API = '/api/v1/hostel-students';
+const ROOM_API = '/api/v1/rooms';
 const ROOM_CAPACITY = 3;
 
 let allStudents = [];
@@ -14,6 +16,8 @@ let revenueChart = null;
 let editingStudentId = null;
 let formIsDirty = false;
 let formInitiallyLoaded = false;
+let roomDropdownRequestId = 0;
+let registeredRooms = [];
 
 // =====================================================
 // HOSTEL SELECTION
@@ -189,18 +193,6 @@ function getRoomOccupancy(students) {
     return occupancy;
 }
 
-function getFixedRooms() {
-    const rooms = [];
-
-    ['A', 'B', 'C', 'D'].forEach(block => {
-        for (let number = 101; number <= 125; number++) {
-            rooms.push(`${block}-${number}`);
-        }
-    });
-
-    return rooms;
-}
-
 // =====================================================
 // STUDENT API
 // =====================================================
@@ -231,6 +223,40 @@ async function getStudents() {
     return students.filter(student =>
         String(student.hostelType || '').toUpperCase() === selectedHostel
     );
+}
+
+// =====================================================
+// REGISTERED ROOMS API
+// =====================================================
+
+async function getRegisteredRooms() {
+    const hostel = getSelectedHostel();
+
+    if (!['BOYS', 'GIRLS'].includes(hostel)) {
+        return [];
+    }
+
+    const response = await fetch(
+        `${ROOM_API}?hostelType=${encodeURIComponent(hostel)}`
+    );
+
+    if (!response.ok) {
+        throw new Error('Unable to load registered rooms.');
+    }
+
+    const data = await response.json();
+
+    let rooms = [];
+
+    if (Array.isArray(data)) {
+        rooms = data;
+    } else if (Array.isArray(data.content)) {
+        rooms = data.content;
+    } else if (Array.isArray(data.data)) {
+        rooms = data.data;
+    }
+
+    return rooms.filter(room => room.active === true);
 }
 
 async function apiRequest(url, method = 'GET', body = null) {
@@ -318,7 +344,7 @@ function friendlyError(error, fallback) {
 }
 
 // =====================================================
-// PROFESSIONAL TOAST NOTIFICATIONS
+// TOAST NOTIFICATIONS
 // =====================================================
 
 function showToast(message, type = 'success') {
@@ -423,7 +449,7 @@ function showToast(message, type = 'success') {
 }
 
 // =====================================================
-// PROFESSIONAL CONFIRMATION MODAL
+// CONFIRMATION MODAL
 // =====================================================
 
 function confirmAction({
@@ -433,11 +459,9 @@ function confirmAction({
     buttonClass = 'btn-primary'
 }) {
     return new Promise(resolve => {
-
         let modalElement =
             document.getElementById('hmsConfirmModal');
 
-        // Create modal automatically if it does not exist
         if (!modalElement) {
             modalElement = document.createElement('div');
 
@@ -450,32 +474,23 @@ function confirmAction({
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content border-0 shadow-lg"
                          style="border-radius:16px;">
-
                         <div class="modal-body text-center p-4">
-
                             <div id="hmsConfirmIcon"
                                  class="mx-auto mb-3 rounded-circle
                                         d-flex align-items-center
                                         justify-content-center"
-                                 style="width:64px;height:64px;
-                                        background:#eff6ff;">
-
+                                 style="width:64px;height:64px;background:#eff6ff;">
                                 <i class="bi bi-question-circle-fill
                                           text-primary fs-2"></i>
                             </div>
 
                             <h5 id="hmsConfirmTitle"
-                                class="fw-bold mb-2">
-                                Confirm Action
-                            </h5>
+                                class="fw-bold mb-2">Confirm Action</h5>
 
                             <p id="hmsConfirmMessage"
-                               class="text-muted mb-4">
-                                Are you sure you want to continue?
-                            </p>
+                               class="text-muted mb-4"></p>
 
                             <div class="d-flex justify-content-center gap-2">
-
                                 <button type="button"
                                         class="btn btn-light border px-4"
                                         data-bs-dismiss="modal">
@@ -487,7 +502,6 @@ function confirmAction({
                                         class="btn btn-primary px-4">
                                     Confirm
                                 </button>
-
                             </div>
                         </div>
                     </div>
@@ -516,23 +530,17 @@ function confirmAction({
 
         titleElement.textContent = title;
         messageElement.textContent = message;
-
         confirmButton.textContent = buttonText;
-        confirmButton.className =
-            `btn ${buttonClass} px-4`;
+        confirmButton.className = `btn ${buttonClass} px-4`;
 
         if (buttonClass.includes('danger')) {
             iconElement.style.background = '#fef2f2';
-            iconElement.innerHTML = `
-                <i class="bi bi-exclamation-triangle-fill
-                          text-danger fs-2"></i>
-            `;
+            iconElement.innerHTML =
+                '<i class="bi bi-exclamation-triangle-fill text-danger fs-2"></i>';
         } else {
             iconElement.style.background = '#eff6ff';
-            iconElement.innerHTML = `
-                <i class="bi bi-question-circle-fill
-                          text-primary fs-2"></i>
-            `;
+            iconElement.innerHTML =
+                '<i class="bi bi-question-circle-fill text-primary fs-2"></i>';
         }
 
         const modal =
@@ -560,11 +568,7 @@ function confirmAction({
         };
 
         confirmButton.addEventListener('click', onConfirm);
-
-        modalElement.addEventListener(
-            'hidden.bs.modal',
-            onHide
-        );
+        modalElement.addEventListener('hidden.bs.modal', onHide);
 
         modal.show();
     });
@@ -693,7 +697,7 @@ function renderDashboardQuickActions() {
 
         <div class="row g-3">
             <div class="col-md-4">
-                <a href="/add.html?hostelType=${hostel}"
+                <a href="/add.html?hostelType=${encodeURIComponent(hostel)}"
                     class="card h-100 text-decoration-none shadow-sm border-0">
                     <div class="card-body d-flex align-items-center gap-3">
                         <i class="bi bi-person-plus fs-3 text-primary"></i>
@@ -706,7 +710,7 @@ function renderDashboardQuickActions() {
             </div>
 
             <div class="col-md-4">
-                <a href="/manage.html?hostelType=${hostel}"
+                <a href="/manage.html?hostelType=${encodeURIComponent(hostel)}"
                     class="card h-100 text-decoration-none shadow-sm border-0">
                     <div class="card-body d-flex align-items-center gap-3">
                         <i class="bi bi-people fs-3 text-success"></i>
@@ -719,7 +723,7 @@ function renderDashboardQuickActions() {
             </div>
 
             <div class="col-md-4">
-                <a href="/reports.html?hostelType=${hostel}"
+                <a href="/reports.html?hostelType=${encodeURIComponent(hostel)}"
                     class="card h-100 text-decoration-none shadow-sm border-0">
                     <div class="card-body d-flex align-items-center gap-3">
                         <i class="bi bi-file-earmark-pdf fs-3 text-warning"></i>
@@ -766,7 +770,7 @@ function renderDashboardQuickActions() {
 }
 
 // =====================================================
-// DASHBOARD ROOM OCCUPANCY
+// DASHBOARD ROOM OCCUPANCY - REGISTERED ROOMS
 // =====================================================
 
 async function loadDashboardRoomOccupancy() {
@@ -776,31 +780,44 @@ async function loadDashboardRoomOccupancy() {
 
     if (!roomsElement || !bedsElement || !fullElement) return;
 
-    const rooms = getFixedRooms();
-    const occupancy = getRoomOccupancy(allStudents);
+    try {
+        const [rooms, students] = await Promise.all([
+            getRegisteredRooms(),
+            getStudents()
+        ]);
 
-    let roomsInUse = 0;
-    let fullRooms = 0;
-    let occupiedBeds = 0;
+        const occupancy = getRoomOccupancy(students);
 
-    rooms.forEach(room => {
-        const occupied = Math.min(
-            occupancy[room] || 0,
-            ROOM_CAPACITY
-        );
+        let roomsInUse = 0;
+        let fullRooms = 0;
+        let availableBeds = 0;
 
-        occupiedBeds += occupied;
+        rooms.forEach(room => {
+            const roomNumber = String(room.roomNumber || '')
+                .trim()
+                .toUpperCase();
 
-        if (occupied > 0) roomsInUse++;
-        if (occupied >= ROOM_CAPACITY) fullRooms++;
-    });
+            const capacity = Number(room.capacity) || ROOM_CAPACITY;
+            const occupied = occupancy[roomNumber] || 0;
+            const available = Math.max(0, capacity - occupied);
 
-    const availableBeds =
-        (rooms.length * ROOM_CAPACITY) - occupiedBeds;
+            if (occupied > 0) roomsInUse++;
+            if (available === 0) fullRooms++;
 
-    roomsElement.textContent = `${roomsInUse} / ${rooms.length}`;
-    bedsElement.textContent = availableBeds;
-    fullElement.textContent = fullRooms;
+            availableBeds += available;
+        });
+
+        roomsElement.textContent = `${roomsInUse} / ${rooms.length}`;
+        bedsElement.textContent = availableBeds;
+        fullElement.textContent = fullRooms;
+
+    } catch (error) {
+        console.error('Dashboard room occupancy error:', error);
+
+        roomsElement.textContent = '—';
+        bedsElement.textContent = '—';
+        fullElement.textContent = '—';
+    }
 }
 
 // =====================================================
@@ -853,7 +870,7 @@ function initializeStudentNameInput() {
 }
 
 // =====================================================
-// ROOM DROPDOWN
+// ROOM DROPDOWN - REGISTERED ROOMS
 // =====================================================
 
 function ensureRoomDropdown() {
@@ -880,50 +897,117 @@ function ensureRoomDropdown() {
 
 async function loadRoomDropdown(selectedRoom = '') {
     const roomSelect = ensureRoomDropdown();
+    const roomHelp = document.getElementById('roomHelp');
+
     if (!roomSelect) return;
 
+    const requestId = ++roomDropdownRequestId;
+    const selected = String(selectedRoom || '').trim().toUpperCase();
+
     roomSelect.disabled = true;
+    roomSelect.innerHTML =
+        '<option value="">Loading rooms...</option>';
 
     try {
-        const students = await getStudents();
+        // Load registered rooms and students together.
+        const [rooms, students] = await Promise.all([
+            getRegisteredRooms(),
+            getStudents()
+        ]);
+
+        // Ignore old requests if a newer request has started.
+        if (requestId !== roomDropdownRequestId) return;
+
+        registeredRooms = rooms;
+
         const occupancy = getRoomOccupancy(students);
-        const selected = selectedRoom.trim().toUpperCase();
 
         roomSelect.innerHTML =
             '<option value="">Select Room Number</option>';
 
-        getFixedRooms().forEach(roomNumber => {
+        if (!rooms.length) {
+            roomSelect.innerHTML =
+                '<option value="">No rooms registered</option>';
+
+            if (roomHelp) {
+                roomHelp.textContent =
+                    'Please register rooms in Room Management first.';
+            }
+
+            return;
+        }
+
+        let selectedRoomFound = false;
+
+        rooms.forEach(room => {
+            const roomNumber = String(room.roomNumber || '')
+                .trim()
+                .toUpperCase();
+
+            if (!roomNumber) return;
+
+            const capacity = Number(room.capacity) || ROOM_CAPACITY;
             const occupied = occupancy[roomNumber] || 0;
-            const isFull = occupied >= ROOM_CAPACITY;
+            const availableBeds = Math.max(0, capacity - occupied);
+
+            const isFull = availableBeds <= 0;
             const isCurrentRoom = roomNumber === selected;
 
             const option = document.createElement('option');
+
             option.value = roomNumber;
 
             option.textContent = isFull
                 ? `${roomNumber} (FULL)`
-                : `${roomNumber} (${ROOM_CAPACITY - occupied} beds available)`;
+                : `${roomNumber} (${availableBeds} beds available)`;
 
+            // Full rooms cannot be selected for a new admission.
+            // The existing room remains selectable while editing.
             option.disabled = isFull && !isCurrentRoom;
-            option.selected = isCurrentRoom;
+
+            if (isCurrentRoom) {
+                option.selected = true;
+                selectedRoomFound = true;
+            }
 
             roomSelect.appendChild(option);
         });
 
-        roomSelect.disabled = false;
+        if (selected && !selectedRoomFound) {
+            const oldRoomOption = document.createElement('option');
+            oldRoomOption.value = selected;
+            oldRoomOption.textContent = `${selected} (Current room)`;
+            oldRoomOption.selected = true;
+            roomSelect.appendChild(oldRoomOption);
+        }
+
+        if (roomHelp) {
+            roomHelp.textContent =
+                `${getSelectedHostel()} HOSTEL - Room availability is updated automatically.`;
+        }
 
     } catch (error) {
         console.error('Room dropdown error:', error);
 
-        roomSelect.innerHTML =
-            '<option value="">Unable to load room numbers</option>';
+        if (requestId !== roomDropdownRequestId) return;
 
-        roomSelect.disabled = false;
+        roomSelect.innerHTML =
+            '<option value="">Unable to load rooms</option>';
+
+        if (roomHelp) {
+            roomHelp.textContent =
+                'Unable to load rooms. Please refresh the page.';
+        }
 
         showToast(
-            friendlyError(error, 'Unable to load room numbers.'),
+            friendlyError(error, 'Unable to load registered rooms.'),
             'danger'
         );
+
+    } finally {
+        if (requestId === roomDropdownRequestId) {
+            roomSelect.disabled = false;
+        }
     }
 }
 
@@ -961,8 +1045,17 @@ function validateStudent(student) {
         return 'Student name can contain English letters (A-Z, a-z) and spaces only.';
     }
 
-    if (!/^[A-D]-(10[1-9]|11[0-9]|12[0-5])$/.test(student.roomNumber)) {
-        return 'Please select a valid room number.';
+    if (!student.roomNumber) {
+        return 'Please select a room number.';
+    }
+
+    const roomExists = registeredRooms.some(room =>
+        String(room.roomNumber || '').trim().toUpperCase() ===
+        student.roomNumber
+    );
+
+    if (!roomExists) {
+        return 'Please select a registered room.';
     }
 
     if (!student.admissionDate) {
@@ -1021,6 +1114,7 @@ async function initializeStudentForm() {
             document.getElementById('sName').value =
                 student.studentName || '';
 
+            // Load registered rooms and preserve the student's current room.
             await loadRoomDropdown(student.roomNumber || '');
 
             document.getElementById('sDate').value =
@@ -1054,9 +1148,7 @@ async function initializeStudentForm() {
             );
             return;
         }
-    }
-
-    if (!editingStudentId) {
+    } else {
         await loadRoomDropdown();
     }
 
@@ -1133,6 +1225,7 @@ async function initializeStudentForm() {
                 form.classList.remove('was-validated');
                 formIsDirty = false;
 
+                // Refresh availability immediately after admission.
                 await loadRoomDropdown();
             }
 
@@ -1161,7 +1254,6 @@ async function initializeStudentForm() {
         cancelButton.addEventListener('click', async event => {
             event.preventDefault();
 
-            // Ask for confirmation only when there are unsaved changes
             if (formIsDirty) {
                 const confirmed = await confirmAction({
                     title: 'Discard Your Changes?',
@@ -1176,13 +1268,9 @@ async function initializeStudentForm() {
 
             formIsDirty = false;
 
-            showToast(
-                'Student form cancelled.',
-                'info'
-            );
+            showToast('Student form cancelled.', 'info');
 
-            window.location.href =
-                `/index.html`;
+            window.location.href = '/index.html';
         });
     }
 }
@@ -1436,7 +1524,7 @@ async function deleteSelected() {
 }
 
 // =====================================================
-// CSV DOWNLOAD - STUDENT EXPORT
+// CSV DOWNLOAD
 // =====================================================
 
 function downloadCSV(headers, rows, filename) {
@@ -1544,7 +1632,6 @@ function displayReport(title, students, enteredAmount = null) {
 
     reportBox.innerHTML = `
         <div class="card border-0 shadow-sm p-3">
-
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <h5 class="fw-bold mb-0">${escapeHTML(title)}</h5>
 
@@ -1684,11 +1771,6 @@ window.reportRoom = async function () {
 
     if (!room) {
         showToast('Please enter a room number.', 'warning');
-        return;
-    }
-
-    if (!/^[A-D]-(10[1-9]|11[0-9]|12[0-5])$/.test(room)) {
-        showToast('Please enter a valid room number.', 'warning');
         return;
     }
 
