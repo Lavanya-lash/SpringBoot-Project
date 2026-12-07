@@ -1046,72 +1046,74 @@ function renderRevenueChart(collected, pending) {
 
     if (revenueChart) revenueChart.destroy();
 
-    revenueChart = new Chart(canvas, {
-        type: 'doughnut',
-        data: {
-            labels: ['Fees Collected', 'Pending Fees'],
-            datasets: [{
-                data: [collected, pending],
-                backgroundColor: ['#16804A', '#D97706'],
-                borderWidth: 3,
-                borderColor: '#FFFFFF',
-                hoverOffset: 5
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '68%',
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        usePointStyle: true,
-                        padding: 18,
-                        color: '#334155',
-                        font: { size: 12 }
-                    }
-                }
-            }
-        }
-    });
-}
+	
+	revenueChart = new Chart(canvas, {
 
-function renderRecentAdmissions(students) {
-    const container = document.getElementById('activityFeed');
-    if (!container) return;
+	    type: 'doughnut',
 
-    const recent = [...students]
-        .sort((a, b) =>
-            String(b.admissionDate || '').localeCompare(
-                String(a.admissionDate || '')
-            )
-        )
-        .slice(0, 5);
+	    data: {
 
-    if (!recent.length) {
-        container.innerHTML =
-            '<p class="text-muted">No recent admissions.</p>';
-        return;
-    }
+	        labels: ['Fees Collected', 'Pending Fees'],
 
-    container.innerHTML = recent.map(student => `
-        <div class="d-flex justify-content-between align-items-center
-                    border-bottom py-3">
-            <div>
-                <strong style="color:#24364B;">
-                    ${escapeHTML(student.studentName)}
-                </strong>
-                <div class="small text-muted">
-                    Room ${escapeHTML(student.roomNumber)}
-                </div>
-            </div>
-            <small class="text-muted">
-                ${escapeHTML(student.admissionDate)}
-            </small>
-        </div>
-    `).join('');
-}
+	        datasets: [{
+
+	            data: [collected, pending],
+
+	            backgroundColor: ['#16804A', '#D97706'],
+
+	            borderWidth: 3,
+
+	            borderColor: '#FFFFFF',
+
+	            hoverOffset: 5
+
+	        }]
+
+	    },
+
+	    options: {
+
+	        responsive: true,
+
+	        maintainAspectRatio: false,
+
+	        cutout: '68%',
+
+	        plugins: {
+
+	            legend: {
+
+	                display: true,
+
+	                position: 'bottom',
+
+	                labels: {
+
+	                    usePointStyle: true,
+
+	                    padding: 18,
+
+	                    color: '#E5E7EB',
+
+	                    font: {
+
+	                        size: 13,
+
+	                        weight: '600'
+
+	                    }
+
+	                }
+
+	            }
+
+	        }
+
+	    }
+
+	});
+
+	}
 
 function renderDashboardQuickActions() {
     const content = document.getElementById('content');
