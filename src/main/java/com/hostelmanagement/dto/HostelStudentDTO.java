@@ -14,134 +14,72 @@ public class HostelStudentDTO {
     private Integer studentId;
 
     @NotBlank(message = "Student name is required")
+    @Pattern(regexp = "^[a-zA-Z ]+$",
+            message = "Student name must contain only letters and spaces")
     private String studentName;
 
-    @NotBlank(message = "Hostel type is required")
-    @Pattern(
-        regexp = "BOYS|GIRLS",
-        message = "Hostel type must be BOYS or GIRLS"
-    )
-    private String hostelType;
-
     @NotBlank(message = "Room number is required")
-    @Pattern(
-        regexp = "^[A-Z]-[0-9]{3}$",
-        message = "Room number must match format A-101"
-    )
+    @Pattern(regexp = "^[A-Z]-[0-9]{3}$",
+            message = "Room number must match format A-101")
     private String roomNumber;
+
+    private String hostelType;
 
     @NotNull(message = "Admission date is required")
     private LocalDate admissionDate;
 
     @NotNull(message = "Fees paid is required")
-    @DecimalMin(value = "0.0", inclusive = true)
+    @DecimalMin(value = "0.0", inclusive = true,
+            message = "Fees paid cannot be negative")
     private BigDecimal feesPaid;
 
     private BigDecimal pendingFees;
 
     @NotNull(message = "Total fees is required")
-    @DecimalMin(value = "0.0", inclusive = true)
+    @DecimalMin(value = "0.0", inclusive = true,
+            message = "Total fees cannot be negative")
     private BigDecimal totalFees;
 
-    public HostelStudentDTO() {
-    }
+    // Constructors
+    public HostelStudentDTO() { }
 
-    // Constructor with hostel type
-    public HostelStudentDTO(
-            Integer studentId,
-            String studentName,
-            String hostelType,
-            String roomNumber,
-            LocalDate admissionDate,
-            BigDecimal feesPaid,
-            BigDecimal pendingFees,
-            BigDecimal totalFees) {
+    public HostelStudentDTO(Integer studentId, String studentName,
+            String roomNumber, String hostelType,
+            LocalDate admissionDate, BigDecimal feesPaid,
+            BigDecimal pendingFees, BigDecimal totalFees) {
 
         this.studentId = studentId;
         this.studentName = studentName;
-        this.hostelType = hostelType;
         this.roomNumber = roomNumber;
+        this.hostelType = hostelType;
         this.admissionDate = admissionDate;
         this.feesPaid = feesPaid;
         this.pendingFees = pendingFees;
         this.totalFees = totalFees;
     }
 
-    // Retain old constructor for compatibility
-    public HostelStudentDTO(
-            Integer studentId,
-            String studentName,
-            String roomNumber,
-            LocalDate admissionDate,
-            BigDecimal feesPaid,
-            BigDecimal pendingFees,
-            BigDecimal totalFees) {
+    // Getters and Setters
+    public Integer getStudentId() { return studentId; }
+    public void setStudentId(Integer studentId) { this.studentId = studentId; }
 
-        this(studentId, studentName, null, roomNumber,
-                admissionDate, feesPaid, pendingFees, totalFees);
-    }
+    public String getStudentName() { return studentName; }
+    public void setStudentName(String studentName) { this.studentName = studentName; }
 
-    public Integer getStudentId() {
-        return studentId;
-    }
+    public String getRoomNumber() { return roomNumber; }
+    public void setRoomNumber(String roomNumber) { this.roomNumber = roomNumber; }
 
-    public void setStudentId(Integer studentId) {
-        this.studentId = studentId;
-    }
+    public String getHostelType() { return hostelType; }
+    public void setHostelType(String hostelType) { this.hostelType = hostelType; }
 
-    public String getStudentName() {
-        return studentName;
-    }
+    public LocalDate getAdmissionDate() { return admissionDate; }
+    public void setAdmissionDate(LocalDate admissionDate) { this.admissionDate = admissionDate; }
 
-    public void setStudentName(String studentName) {
-        this.studentName = studentName;
-    }
+    public BigDecimal getFeesPaid() { return feesPaid; }
+    public void setFeesPaid(BigDecimal feesPaid) { this.feesPaid = feesPaid; }
 
-    public String getHostelType() {
-        return hostelType;
-    }
+    public BigDecimal getPendingFees() { return pendingFees; }
+    public void setPendingFees(BigDecimal pendingFees) { this.pendingFees = pendingFees; }
 
-    public void setHostelType(String hostelType) {
-        this.hostelType = hostelType;
-    }
-
-    public String getRoomNumber() {
-        return roomNumber;
-    }
-
-    public void setRoomNumber(String roomNumber) {
-        this.roomNumber = roomNumber;
-    }
-
-    public LocalDate getAdmissionDate() {
-        return admissionDate;
-    }
-
-    public void setAdmissionDate(LocalDate admissionDate) {
-        this.admissionDate = admissionDate;
-    }
-
-    public BigDecimal getFeesPaid() {
-        return feesPaid;
-    }
-
-    public void setFeesPaid(BigDecimal feesPaid) {
-        this.feesPaid = feesPaid;
-    }
-
-    public BigDecimal getPendingFees() {
-        return pendingFees;
-    }
-
-    public void setPendingFees(BigDecimal pendingFees) {
-        this.pendingFees = pendingFees;
-    }
-
-    public BigDecimal getTotalFees() {
-        return totalFees;
-    }
-
-    public void setTotalFees(BigDecimal totalFees) {
-        this.totalFees = totalFees;
-    }
+    public BigDecimal getTotalFees() { return totalFees; }
+    public void setTotalFees(BigDecimal totalFees) { this.totalFees = totalFees; }
 }
