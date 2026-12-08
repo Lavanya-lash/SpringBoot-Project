@@ -624,7 +624,7 @@ function getRoomOccupancy(students) {
 // STUDENT API
 // =====================================================
 
-a
+
 async function getStudents() {
     const selectedHostel = getSelectedHostel();
 
