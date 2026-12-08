@@ -36,8 +36,8 @@ public class HostelStudentDTO {
     private BigDecimal pendingFees;
 
     @NotNull(message = "Total fees is required")
-    @DecimalMin(value = "0.0", inclusive = true,
-            message = "Total fees cannot be negative")
+    @DecimalMin(value = "0.01",
+    message = "Total fees must be greater than zero")
     private BigDecimal totalFees;
 
     // Constructors
