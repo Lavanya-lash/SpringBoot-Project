@@ -624,7 +624,14 @@ function getRoomOccupancy(students) {
 // STUDENT API
 // =====================================================
 
+a
 async function getStudents() {
+    const selectedHostel = getSelectedHostel();
+
+    if (!selectedHostel) {
+        throw new Error('Please select Boys Hostel or Girls Hostel.');
+    }
+
     const response = await fetch(`${API}?size=1000`);
 
     if (!response.ok) {
@@ -641,15 +648,41 @@ async function getStudents() {
         students = data.content;
     } else if (Array.isArray(data.data)) {
         students = data.data;
+    } else if (Array.isArray(data.data?.content)) {
+        students = data.data.content;
     }
 
-    const selectedHostel = getSelectedHostel();
+    console.log('Student API response:', data);
+    console.log('Selected hostel:', selectedHostel);
+    console.log('Total students received:', students.length);
 
-    if (!selectedHostel) return [];
+    if (students.length > 0) {
+        const hasHostelType = students.some(student =>
+            student.hostelType !== undefined ||
+            student.hostel_type !== undefined
+        );
 
-    return students.filter(student =>
-        String(student.hostelType || '').toUpperCase() === selectedHostel
+        if (!hasHostelType) {
+            throw new Error(
+                'Hostel type is missing from the student API response. Check your backend response.'
+            );
+        }
+    }
+
+    const filteredStudents = students.filter(student => {
+        const hostelType = String(
+            student.hostelType ?? student.hostel_type ?? ''
+        ).trim().toUpperCase();
+
+        return hostelType === selectedHostel;
+    });
+
+    console.log(
+        'Students matching selected hostel:',
+        filteredStudents.length
     );
+
+    return filteredStudents;
 }
 
 // =====================================================
@@ -1465,6 +1498,7 @@ function getFormValues() {
 }
 
 function validateStudent(student) {
+
     if (
         !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(student.studentName) ||
         student.studentName.length > 60 ||
@@ -1497,10 +1531,10 @@ function validateStudent(student) {
     if (
         !Number.isFinite(student.totalFees) ||
         !Number.isFinite(student.feesPaid) ||
-        student.totalFees < 0 ||
+        student.totalFees <= 0 ||
         student.feesPaid < 0
     ) {
-        return 'Please enter valid fee amounts.';
+        return 'Total fees must be greater than zero. Fees paid cannot be negative.';
     }
 
     if (student.feesPaid > student.totalFees) {
@@ -1509,6 +1543,7 @@ function validateStudent(student) {
 
     return null;
 }
+
 
 // =====================================================
 // INITIALIZE ADD / UPDATE STUDENT FORM
