@@ -403,9 +403,10 @@ public class HostelServiceImpl implements HostelService {
             );
         }
 
-        if (dto.getTotalFees().compareTo(BigDecimal.ZERO) < 0) {
+        // Total fees must be greater than zero
+        if (dto.getTotalFees().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessException(
-                    "Total fees cannot be negative"
+                    "Total fees must be greater than zero"
             );
         }
 
@@ -441,8 +442,8 @@ public class HostelServiceImpl implements HostelService {
         return new HostelStudentDTO(
                 e.getStudentId(),
                 e.getStudentName(),
-                e.getHostelType(),
-                e.getRoomNumber(),
+                e.getRoomNumber(),       // Correct: room number
+                e.getHostelType(),       // Correct: hostel type
                 e.getAdmissionDate(),
                 e.getFeesPaid(),
                 e.getPendingFees(),
